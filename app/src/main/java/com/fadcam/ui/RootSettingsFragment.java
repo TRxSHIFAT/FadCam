@@ -169,10 +169,23 @@ public class RootSettingsFragment extends SimplePageFragment {
     private void collectLogs(Context ctx) {
         showResultsText(ctx, "Collecting logs...");
         new Thread(() -> {
-            RootBridge.Result r = RootBridge.exec(30_000,
-                    "logcat -d -v time -t 6000 2>/dev/null | grep -iE "
-                            + "'fadcam|fadrec|am_kill|am_proc_died|FATAL EXCEPTION|AudioRecord|audioserver|AudioPolicy|ForegroundService' "
-                            + "| tail -n 300");
+            // App-only view: the app's own log (by pid) + kill/crash events + audio lines.
+            // The old filter matched the package name and was drowned by window-manager noise.
+            RootBridge.Result r = RootBridge.exec(40_000,
+                    "PKG=" + ctx.getPackageName(),
+                    "PID=$(pidof $PKG | cut -d' ' -f1)",
+                    "echo \"=== app log (pid $PID) ===\"",
+                    "[ -n \"$PID\" ] && logcat -d -v time -t 8000 --pid=$PID 2>/dev/null"
+                            + " | grep -vE 'MIUIInput|ScrollScenario|BarFollow|BufferQueue|ImeTracker|SurfaceFlinger'"
+                            + " | tail -n 150",
+                    "echo \"=== process kills / crashes (events buffer) ===\"",
+                    "logcat -d -b events -v time -t 8000 2>/dev/null"
+                            + " | grep -E 'am_kill|am_proc_died|am_crash|am_anr' | grep -F \"$PKG\" | tail -n 30",
+                    "echo \"=== crash buffer ===\"",
+                    "logcat -d -b crash -v time 2>/dev/null | tail -n 40",
+                    "echo \"=== audio capture / silencing ===\"",
+                    "logcat -d -v time -t 40000 2>/dev/null | grep -E 'AudioRecord|silenc|AudioPolicy'"
+                            + " | grep -E \"$PKG|silenc|capture\" | tail -n 60");
             final String text = r.out.isEmpty() ? ("No log lines found. " + r.err) : r.out;
             lastReport = "FadCam recent logs\n" + text + "\n";
             runOnUi(() -> {
