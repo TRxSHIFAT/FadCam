@@ -87,6 +87,9 @@ public class RootSettingsFragment extends SimplePageFragment {
                 v -> runTuningTest(ctx));
         SettingsPageUi.actionRow(ctx, diag, "Collect recent logs (root)",
                 "Copies FadCam / audio / kill-related system log lines to the clipboard", v -> collectLogs(ctx));
+        SettingsPageUi.actionRow(ctx, diag, "Increase log buffer (16 MB)",
+                "Run this BEFORE a test so the whole recording stays in the log (resets on reboot)",
+                v -> increaseLogBuffer(ctx));
         SettingsPageUi.actionRow(ctx, diag, "Copy report", "Copy the last result to the clipboard", v -> {
             if (lastReport.isEmpty()) {
                 Toast.makeText(ctx, "Run the checks first", Toast.LENGTH_SHORT).show();
@@ -166,6 +169,14 @@ public class RootSettingsFragment extends SimplePageFragment {
         }).start();
     }
 
+    private void increaseLogBuffer(Context ctx) {
+        showResultsText(ctx, "Resizing log buffer...");
+        new Thread(() -> {
+            RootBridge.Result r = RootBridge.exec(15_000, "logcat -G 16M 2>&1", "logcat -g 2>&1 | head -4");
+            runOnUi(() -> showResultsText(ctx, "Log buffer sizes:\n" + r.out));
+        }).start();
+    }
+
     private void collectLogs(Context ctx) {
         showResultsText(ctx, "Collecting logs...");
         new Thread(() -> {
@@ -175,9 +186,10 @@ public class RootSettingsFragment extends SimplePageFragment {
                     "PKG=" + ctx.getPackageName(),
                     "PID=$(pidof $PKG | cut -d' ' -f1)",
                     "echo \"=== app log (pid $PID) ===\"",
-                    "[ -n \"$PID\" ] && logcat -d -v time -t 8000 --pid=$PID 2>/dev/null"
-                            + " | grep -vE 'MIUIInput|ScrollScenario|BarFollow|BufferQueue|ImeTracker|SurfaceFlinger'"
-                            + " | tail -n 150",
+                    "[ -n \"$PID\" ] && logcat -d -v time -t 120000 --pid=$PID 2>/dev/null"
+                            + " | grep -E 'FadRec|ScreenRecording|RootTuner|ThermalGuardian|AudioRecord|RMS|rms|MIC|Mic |mic |Pipeline|MediaProjection|audio'"
+                            + " | grep -vE 'MIUIInput|ScrollScenario|BarFollow|Insets|VRI|HomeFragment|RecordsFragment'"
+                            + " | tail -n 250",
                     "echo \"=== process kills / crashes (events buffer) ===\"",
                     "logcat -d -b events -v time -t 8000 2>/dev/null"
                             + " | grep -E 'am_kill|am_proc_died|am_crash|am_anr' | grep -F \"$PKG\" | tail -n 30",
