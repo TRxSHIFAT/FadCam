@@ -470,9 +470,11 @@ public class ModeSwitcherComponent {
 
         if (mode.equals(currentMode)) return; // no-op
 
-        if (Constants.MODE_FADMIC.equals(mode)) { // blocked mode
-            showComingSoonToast(context.getString(R.string.fadmic_coming_soon));
-            if (listener != null) listener.onComingSoonRequested("FadMic");
+        if (Constants.MODE_FADMIC.equals(mode)) {
+            // FadMic opens its own screen; the current FadCam/FadRec mode stays selected.
+            context.startActivity(new android.content.Intent(context,
+                    com.fadcam.fadmic.FadMicActivity.class)
+                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK));
             return;
         }
 
@@ -582,7 +584,7 @@ public class ModeSwitcherComponent {
                             // Mode change: let handleModeClick drive ONE smooth
                             // slide+pulse to the segment — no settle-then-jump.
                             handleModeClick(mode);
-                            // Blocked mode (e.g. FadMic): glide back to the current mode.
+                            // FadMic opens a screen: glide back to the current mode.
                             if (!mode.equals(currentMode)) {
                                 settlePillToSegment(segmentIndexForMode(currentMode));
                             }

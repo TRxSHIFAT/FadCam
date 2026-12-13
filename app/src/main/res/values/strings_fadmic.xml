@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fadmic_title">FadMic</string>
+    <string name="fadmic_start">Start</string>
+    <string name="fadmic_pause">Pause</string>
+    <string name="fadmic_resume">Resume</string>
+    <string name="fadmic_stop">Stop</string>
+    <string name="fadmic_recording">Recording audio</string>
+    <string name="fadmic_paused">Paused</string>
+    <string name="fadmic_saved">Saved</string>
+    <string name="fadmic_failed">Could not record audio</string>
+    <string name="fadmic_busy">Stop video or screen recording first</string>
+    <string name="fadmic_stopped_for_video">FadMic stopped: video or screen recording started</string>
+    <string name="fadmic_need_permission">Microphone permission is required</string>
+    <string name="fadmic_location_hint">Android 10+: files are saved in Music/FadMic</string>
+</resources>
