@@ -54,6 +54,7 @@
         <!-- Golden Pro Button with Shimmer and Badge -->
         <FrameLayout
             android:id="@+id/proBtnContainer"
+            android:visibility="gone"
             android:layout_width="wrap_content"
             android:layout_height="@dimen/home_pro_btn_h"
             android:layout_marginEnd="4dp"

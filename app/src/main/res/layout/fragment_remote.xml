@@ -39,6 +39,7 @@
         <!-- Cloud Account Button - Two-line text + Icon grid layout -->
         <LinearLayout
             android:id="@+id/cloud_account_button"
+            android:visibility="gone"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="top|end"

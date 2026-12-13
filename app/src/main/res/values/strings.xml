@@ -110,6 +110,7 @@
     <string name="fadrec_audio_source_none">No Audio</string>
     <string name="fadrec_audio_source_mic">Microphone</string>
     <string name="fadrec_audio_source_internal">Device Audio (Internal)</string>
+    <string name="fadrec_audio_source_both">Both (Mic + Device Audio)</string>
     <string name="screen_rec_audio_device_title">Audio Input Device</string>
     <string name="screen_rec_audio_device_default">Default (system routing)</string>
     <string name="screen_rec_audio_device_helper">Choose which microphone screen recordings record from. "Default" uses the system\u2019s automatic routing — the reliable option when using USB microphones.</string>
@@ -1920,7 +1921,7 @@
     <string name="remote_security_auto_lock">Auto-Lock Timeout</string>
     <string name="remote_security_logout_all">Logout All Sessions</string>
     <string name="remote_security_logout_all_desc">Revoke all active remote sessions</string>
-    <string name="remote_security_password_required">Password must be 4-32 characters</string>
+    <string name="remote_security_password_required">Password must be 8-32 characters</string>
     <string name="remote_security_password_set">Password updated successfully</string>
     <string name="remote_security_password_empty">Please enter a password</string>
     <string name="remote_security_sessions_cleared">All sessions logged out</string>
@@ -3290,4 +3291,12 @@
     <string name="webview_more_options">More options</string>
     <string name="webview_open_in_browser">Open in browser</string>
     <string name="webview_no_browser">No app found to open this link</string>
+
+    <string name="remote_quality_custom">Custom</string>
+    <string name="remote_quality_custom_desc">Set bitrate, FPS and resolution manually</string>
+    <string name="stream_custom_title">Custom stream settings</string>
+    <string name="root_settings_title">Root &amp; Diagnostics</string>
+    <string name="root_settings_subtitle">Root features, switches and self-test</string>
+    <string name="app_disguise_title">App Disguise</string>
+    <string name="app_disguise_subtitle">Calculator decoy icon with PIN unlock</string>
 </resources>

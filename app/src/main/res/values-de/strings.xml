@@ -1554,7 +1554,7 @@
     <string name="remote_security_password">Passwort festlegen</string>
     <string name="remote_security_password_desc">Ändere dein Fernzugriffspasswort</string>
     <string name="remote_security_password_empty">Bitte gib ein Passwort ein</string>
-    <string name="remote_security_password_required">Passwort muss 4–32 Zeichen lang sein</string>
+    <string name="remote_security_password_required">Passwort muss 8–32 Zeichen lang sein</string>
     <string name="remote_security_password_set">Passwort erfolgreich aktualisiert</string>
     <string name="remote_security_sessions_cleared">Alle Sitzungen abgemeldet</string>
     <string name="remote_security_title">Remote-Sicherheit</string>

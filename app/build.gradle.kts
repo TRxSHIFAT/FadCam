@@ -46,7 +46,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.fadcam"
+        applicationId = "com.trxshifat.fadcam"
         minSdk = 24
         targetSdk = 36
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -55,7 +55,7 @@ android {
         buildConfigField("boolean", "LITE_EDITION", "false")
         // Free-only weekly Pro reminder. PRO/PRO_PLUS variants compile the flag as false and
         // disable the reminder receivers, so ownership builds never run the feature paths.
-        buildConfigField("boolean", "ENABLE_PRO_REMINDER", "true")
+        buildConfigField("boolean", "ENABLE_PRO_REMINDER", "false") // fork: weekly Pro upsell disabled
         // Which tier this exact APK IS (not what it can upgrade to). Drives the Pro screen:
         // FREE shows the upgrade pitch, PRO / PRO_PLUS show the owner view of the same table.
         // Overridden per flavor/build type below — keep the two in sync with the variant filter.
@@ -66,7 +66,7 @@ android {
         // Launcher label per variant: defaultConfig is the base, flavors/build types override,
         // onVariants() below sets the per-variant debug labels (Full beta vs Lite beta).
         manifestPlaceholders["appLabel"] = "FadCam"
-        manifestPlaceholders["proReminderEnabled"] = "true"
+        manifestPlaceholders["proReminderEnabled"] = "false"
         vectorDrawables.useSupportLibrary = true
         
         // Fix 16KB native library alignment for Android 15

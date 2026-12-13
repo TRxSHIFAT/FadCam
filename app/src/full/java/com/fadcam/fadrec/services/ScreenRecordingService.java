@@ -486,7 +486,8 @@ public class ScreenRecordingService extends Service {
         // Get audio config
         String audioSource = sharedPreferencesManager.getScreenRecordingAudioSource();
         boolean prefersAudio = Constants.AUDIO_SOURCE_MIC.equals(audioSource)
-            || Constants.AUDIO_SOURCE_INTERNAL.equals(audioSource);
+            || Constants.AUDIO_SOURCE_INTERNAL.equals(audioSource)
+            || Constants.AUDIO_SOURCE_BOTH.equals(audioSource);
         boolean needsMicPermission = Constants.AUDIO_SOURCE_MIC.equals(audioSource);
         boolean hasMicPermission = ContextCompat.checkSelfPermission(
             this,
@@ -742,6 +743,8 @@ public class ScreenRecordingService extends Service {
                 // unconditionally, which would fail on Android 7-9.
                 androidx.core.app.ServiceCompat.startForeground(this, NOTIFICATION_ID,
                 createNotification(), fgTypes);
+                // Optional root keep-alive tuning (no-op without root)
+                com.fadcam.root.RootTuner.onScreenRecordingStarted(getApplicationContext());
                 
                 // Start notification updates
                 startNotificationUpdates();
@@ -1460,6 +1463,7 @@ public class ScreenRecordingService extends Service {
     @Override
     public void onDestroy() {
         FLog.d(TAG, "onDestroy: Cleaning up");
+        com.fadcam.root.RootTuner.onScreenRecordingStopped(getApplicationContext());
         
         // Stop recording if still in progress
         if (recordingState != ScreenRecordingState.NONE) {

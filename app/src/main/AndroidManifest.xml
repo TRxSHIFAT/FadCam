@@ -213,6 +213,18 @@
             </intent-filter>
         </activity-alias>
 
+        <!-- App Disguise: decoy calculator. The alias is disabled by default; DecoyGate enables it. -->
+        <activity
+            android:name=".decoy.DecoyCalculatorActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
+        <activity-alias android:name=".MainActivity.DecoyCalculator" android:enabled="false" android:exported="true" android:label="Calculator" android:icon="@mipmap/ic_launcher_calculator" android:roundIcon="@mipmap/ic_launcher_calculator_round" android:targetActivity=".decoy.DecoyCalculatorActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
         <!-- Calculator App Icon (Activity Alias) -->
         <activity-alias android:name=".MainActivity.CalculatorIcon" android:enabled="false" android:label="Calculator" android:icon="@mipmap/ic_launcher_calculator" android:roundIcon="@mipmap/ic_launcher_calculator_round" android:targetActivity=".MainActivity" android:exported="true">
             <intent-filter>

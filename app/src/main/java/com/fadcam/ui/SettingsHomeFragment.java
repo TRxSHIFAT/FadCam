@@ -462,9 +462,7 @@ public class SettingsHomeFragment extends BaseFragment {
     private void setupRowHandlers(View root) {
         View searchBtn = root.findViewById(R.id.settings_search_btn);
         if (searchBtn != null) {
-            searchBtn.setOnClickListener(v ->
-                    android.widget.Toast.makeText(requireContext(),
-                            R.string.settings_search_coming_soon, android.widget.Toast.LENGTH_SHORT).show());
+            searchBtn.setOnClickListener(v -> showSettingsSearch(root));
         }
         bindRow(root, R.id.row_haptics_settings,
                 () -> openSubFragment(new HapticsSettingsFragment()));
@@ -525,18 +523,26 @@ public class SettingsHomeFragment extends BaseFragment {
                 if (f != null) openSubFragment(f);
             });
         }
-        bindRow(root, R.id.group_thermal_guardian, () -> {
-            android.widget.Toast.makeText(requireContext(), R.string.mini_app_coming_soon_desc, android.widget.Toast.LENGTH_SHORT).show();
-        });
+        bindRow(root, R.id.group_thermal_guardian, () -> openSubFragment(new ThermalGuardianSettingsFragment()));
+        hideComingSoonBadge(root, R.id.group_thermal_guardian);
+        bindRow(root, R.id.group_root_settings, () -> openSubFragment(new RootSettingsFragment()));
+        bindRow(root, R.id.group_app_disguise, () -> openSubFragment(new AppDisguiseSettingsFragment()));
         bindRow(root, R.id.group_audio_vision, () -> {
             android.widget.Toast.makeText(requireContext(), R.string.mini_app_coming_soon_desc, android.widget.Toast.LENGTH_SHORT).show();
         });
         bindRow(root, R.id.group_scheduled_recording, () -> {
             android.widget.Toast.makeText(requireContext(), R.string.mini_app_coming_soon_desc, android.widget.Toast.LENGTH_SHORT).show();
         });
-        bindRow(root, R.id.group_profiles, () -> {
-            android.widget.Toast.makeText(requireContext(), R.string.mini_app_coming_soon_desc, android.widget.Toast.LENGTH_SHORT).show();
-        });
+        bindRow(root, R.id.group_profiles, () -> openSubFragment(new ProfilesSettingsFragment()));
+        hideComingSoonBadge(root, R.id.group_profiles);
+        // Not implemented in this fork (they need background camera start, which Android blocks)
+        hideRowWithDivider(root, R.id.group_audio_vision);
+        hideRowWithDivider(root, R.id.group_scheduled_recording);
+        // Upstream links / promotion rows that are not useful in this fork
+        hideRowWithDivider(root, R.id.group_auto_update);
+        hideRowWithDivider(root, R.id.group_report_issue);
+        hideRowWithDivider(root, R.id.group_follow_x);
+        hideRowWithDivider(root, R.id.group_discord);
         bindRow(root, R.id.group_automation, () -> openSubFragment(new AutomationSettingsFragment()));
         bindRow(root, R.id.group_widgets, () -> openSubFragment(new ShortcutsSettingsFragment()));
         bindRow(root, R.id.group_notifications, () -> openSubFragment(new NotificationSettingsFragment()));
@@ -622,6 +628,15 @@ public class SettingsHomeFragment extends BaseFragment {
      * the full build points at FadCam Lite, and Lite points at the full app.</p>
      */
     private void bindCrossPromo(View root) {
+        // Edition cross-promo is an advertisement: keep it hidden in this fork.
+        final boolean hidePromo = true;
+        if (hidePromo) {
+            View promoCard = root.findViewById(R.id.group_full_promo);
+            if (promoCard != null) promoCard.setVisibility(View.GONE);
+            View promoHeader = root.findViewById(R.id.tv_full_promo_header);
+            if (promoHeader != null) promoHeader.setVisibility(View.GONE);
+            return;
+        }
         final boolean lite = com.fadcam.BuildConfig.LITE_EDITION;
 
         View card = root.findViewById(R.id.group_full_promo);
@@ -757,6 +772,47 @@ public class SettingsHomeFragment extends BaseFragment {
         setupMiniCard(root, R.id.group_mini_qr_generator, R.string.mini_app_qr_generator_title,
                 R.string.mini_app_qr_generator_desc, "qr_code_2", R.string.mini_app_coming_soon,
                 () -> HomeSidebarFragment.showMiniAppComingSoon(this, "qr_generator"));
+        hidePlaceholderMiniApps(root);
+    }
+
+    /** Hides the "Coming Soon" mini app cards (and any grid row left empty). Torch and QR Scanner stay. */
+    private void hidePlaceholderMiniApps(View root) {
+        int[] placeholderCards = {R.id.group_mini_compass, R.id.group_mini_sound_meter,
+                R.id.group_mini_sensor, R.id.group_mini_speedometer, R.id.group_mini_clinometer,
+                R.id.group_mini_pedometer, R.id.group_mini_metal_detector,
+                R.id.group_mini_parking_marker, R.id.group_mini_qr_generator};
+        java.util.Set<ViewGroup> rows = new java.util.HashSet<>();
+        for (int id : placeholderCards) {
+            View card = root.findViewById(id);
+            if (card == null) continue;
+            card.setVisibility(View.GONE);
+            if (card.getParent() instanceof ViewGroup) rows.add((ViewGroup) card.getParent());
+        }
+        for (ViewGroup row : rows) {
+            boolean allGone = true;
+            for (int i = 0; i < row.getChildCount(); i++) {
+                if (row.getChildAt(i).getVisibility() != View.GONE) {
+                    allGone = false;
+                    break;
+                }
+            }
+            if (allGone) row.setVisibility(View.GONE);
+        }
+    }
+
+    /** Hides a settings row plus the divider above it (used for features that are not implemented). */
+    private void hideRowWithDivider(View root, int rowId) {
+        View row = root.findViewById(rowId);
+        if (row == null) return;
+        row.setVisibility(View.GONE);
+        if (row.getParent() instanceof ViewGroup) {
+            ViewGroup parent = (ViewGroup) row.getParent();
+            int idx = parent.indexOfChild(row);
+            if (idx > 0) {
+                View prev = parent.getChildAt(idx - 1);
+                if (!(prev instanceof ViewGroup)) prev.setVisibility(View.GONE);
+            }
+        }
     }
 
     private void bindRow(View root, int id, Runnable action) {
@@ -827,6 +883,159 @@ public class SettingsHomeFragment extends BaseFragment {
         }
     }
 
+    /** Removes the orange "Coming Soon" pill from a row whose feature is now implemented. */
+    private void hideComingSoonBadge(View root, int rowId) {
+        View row = root.findViewById(rowId);
+        if (row == null) return;
+        final String soon = getString(R.string.remote_coming_soon_badge);
+        java.util.ArrayDeque<View> queue = new java.util.ArrayDeque<>();
+        queue.add(row);
+        while (!queue.isEmpty()) {
+            View v = queue.poll();
+            if (v instanceof android.widget.TextView
+                    && soon.contentEquals(((android.widget.TextView) v).getText())) {
+                v.setVisibility(View.GONE);
+            } else if (v instanceof ViewGroup) {
+                ViewGroup g = (ViewGroup) v;
+                for (int i = 0; i < g.getChildCount(); i++) queue.add(g.getChildAt(i));
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------- settings search
+
+    private static final class SearchEntry {
+        final String title;
+        final String subtitle;
+        final View row;
+
+        SearchEntry(String title, String subtitle, View row) {
+            this.title = title;
+            this.subtitle = subtitle;
+            this.row = row;
+        }
+    }
+
+    /** Collects visible, clickable settings rows (ids starting with group_ / row_) with their texts. */
+    private java.util.List<SearchEntry> collectSearchEntries(View root) {
+        java.util.List<SearchEntry> out = new java.util.ArrayList<>();
+        collectSearchEntriesRec(root, root, out, new java.util.HashSet<String>());
+        return out;
+    }
+
+    private void collectSearchEntriesRec(View root, View v, java.util.List<SearchEntry> out,
+            java.util.Set<String> seen) {
+        if (v != root && v.getId() != View.NO_ID && v.isClickable() && v.isShown()) {
+            String name = "";
+            try {
+                name = getResources().getResourceEntryName(v.getId());
+            } catch (Exception ignored) {
+            }
+            if (name.startsWith("group_") || name.startsWith("row_")) {
+                java.util.List<String> texts = new java.util.ArrayList<>();
+                gatherRowTexts(v, texts);
+                if (!texts.isEmpty() && seen.add(texts.get(0))) {
+                    out.add(new SearchEntry(texts.get(0), texts.size() > 1 ? texts.get(1) : "", v));
+                }
+            }
+        }
+        if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) {
+                collectSearchEntriesRec(root, g.getChildAt(i), out, seen);
+            }
+        }
+    }
+
+    private void gatherRowTexts(View v, java.util.List<String> out) {
+        if (v.getVisibility() == View.GONE) return;
+        if (v instanceof android.widget.TextView) {
+            String s = ((android.widget.TextView) v).getText().toString().trim();
+            // skip icon-font ligature names (e.g. "account_circle") and the "Coming Soon" pill
+            if (!s.isEmpty() && !s.matches("[a-z0-9_]+")
+                    && !s.equalsIgnoreCase(getString(R.string.mini_app_coming_soon))) {
+                out.add(s);
+            }
+        } else if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) gatherRowTexts(g.getChildAt(i), out);
+        }
+    }
+
+    /** Search dialog: type to filter all visible settings; tapping a result opens that setting. */
+    private void showSettingsSearch(View root) {
+        final android.content.Context ctx = requireContext();
+        final java.util.List<SearchEntry> all = collectSearchEntries(root);
+        final java.util.List<SearchEntry> shown = new java.util.ArrayList<>(all);
+        final int headingColor = SettingsPageUi.attrColor(ctx, R.attr.colorHeading, 0xFFFFFFFF);
+
+        final android.widget.BaseAdapter adapter = new android.widget.BaseAdapter() {
+            @Override public int getCount() { return shown.size(); }
+            @Override public Object getItem(int i) { return shown.get(i); }
+            @Override public long getItemId(int i) { return i; }
+            @Override public View getView(int i, View convert, ViewGroup parent) {
+                View v = convert != null ? convert : android.view.LayoutInflater.from(ctx)
+                        .inflate(android.R.layout.simple_list_item_2, parent, false);
+                android.widget.TextView t1 = v.findViewById(android.R.id.text1);
+                android.widget.TextView t2 = v.findViewById(android.R.id.text2);
+                SearchEntry e = shown.get(i);
+                t1.setText(e.title);
+                t1.setTextColor(headingColor);
+                t2.setText(e.subtitle);
+                t2.setTextColor(0xFF9E9E9E);
+                t2.setVisibility(e.subtitle.isEmpty() ? View.GONE : View.VISIBLE);
+                return v;
+            }
+        };
+
+        android.widget.LinearLayout box = new android.widget.LinearLayout(ctx);
+        box.setOrientation(android.widget.LinearLayout.VERTICAL);
+        int pad = SettingsPageUi.dp(ctx, 16);
+        box.setPadding(pad, pad / 2, pad, 0);
+        final android.widget.EditText input = new android.widget.EditText(ctx);
+        input.setHint("Search settings");
+        input.setSingleLine(true);
+        box.addView(input);
+        final android.widget.ListView list = new android.widget.ListView(ctx);
+        list.setAdapter(adapter);
+        box.addView(list, new android.widget.LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, SettingsPageUi.dp(ctx, 360)));
+
+        final androidx.appcompat.app.AlertDialog dialog =
+                new com.google.android.material.dialog.MaterialAlertDialogBuilder(ctx)
+                        .setTitle("Search settings")
+                        .setView(box)
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .create();
+        list.setOnItemClickListener((parent, view, pos, id) -> {
+            if (pos < 0 || pos >= shown.size()) return;
+            View row = shown.get(pos).row;
+            dialog.dismiss();
+            row.performClick();
+        });
+        input.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
+            @Override public void onTextChanged(CharSequence s, int a, int b, int c) { }
+            @Override public void afterTextChanged(android.text.Editable e) {
+                String q = e.toString().trim().toLowerCase(java.util.Locale.ROOT);
+                shown.clear();
+                for (SearchEntry en : all) {
+                    if (q.isEmpty() || en.title.toLowerCase(java.util.Locale.ROOT).contains(q)
+                            || en.subtitle.toLowerCase(java.util.Locale.ROOT).contains(q)) {
+                        shown.add(en);
+                    }
+                }
+                adapter.notifyDataSetChanged();
+            }
+        });
+        dialog.show();
+        input.requestFocus();
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setSoftInputMode(
+                    android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
+        }
+    }
+
     private void openSubFragment(Fragment fragment) {
         OverlayNavUtil.show(requireActivity(), fragment, fragment.getClass().getSimpleName());
     }
@@ -878,7 +1087,7 @@ public class SettingsHomeFragment extends BaseFragment {
         android.widget.TextView vDebug = root.findViewById(R.id.value_debug_logging);
         com.fadcam.SharedPreferencesManager prefs = com.fadcam.SharedPreferencesManager.getInstance(requireContext());
         if (vOn != null) { vOn.setText(prefs.isShowOnboarding() ? getString(R.string.universal_enable) : getString(R.string.universal_disable)); }
-        boolean auto = prefs.sharedPreferences.getBoolean("auto_update_check_enabled", true);
+        boolean auto = prefs.sharedPreferences.getBoolean("auto_update_check_enabled", false);
         if (vAuto != null) { vAuto.setText(auto ? getString(R.string.universal_enable) : getString(R.string.universal_disable)); }
         if (vDebug != null) { vDebug.setText(prefs.isDebugLoggingEnabled() ? getString(R.string.universal_enable) : getString(R.string.universal_disable)); }
     }
@@ -919,7 +1128,7 @@ public class SettingsHomeFragment extends BaseFragment {
     private void showAutoUpdateSwitchSheet() {
         final String resultKey = "picker_result_auto_update";
         com.fadcam.SharedPreferencesManager prefs = com.fadcam.SharedPreferencesManager.getInstance(requireContext());
-        boolean enabled = prefs.sharedPreferences.getBoolean("auto_update_check_enabled", true);
+        boolean enabled = prefs.sharedPreferences.getBoolean("auto_update_check_enabled", false);
         getParentFragmentManager().setFragmentResultListener(resultKey, this, (k, b) -> {
             if (b.containsKey(com.fadcam.ui.picker.PickerBottomSheetFragment.BUNDLE_SWITCH_STATE)) {
                 boolean state = b.getBoolean(com.fadcam.ui.picker.PickerBottomSheetFragment.BUNDLE_SWITCH_STATE);

@@ -777,7 +777,13 @@ public class AppearanceSettingsFragment extends Fragment {
             "com.fadcam.MainActivity.BlackIcon"
         );
 
+        ComponentName decoyIcon = new ComponentName(
+            requireContext(),
+            "com.fadcam.MainActivity.DecoyCalculator"
+        );
+
         ComponentName[] all = {
+            decoyIcon,
             defaultIcon,
             alternativeIcon,
             fadedIcon,

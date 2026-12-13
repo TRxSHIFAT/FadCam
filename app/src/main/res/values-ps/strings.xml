@@ -1172,7 +1172,7 @@ Yadona: La na yao exit method faal pati shi che bended na shi!</string>
     <string name="remote_security_password">Password Tanzim Ka</string>
     <string name="remote_security_password_desc">Change sta / khpal remote access password</string>
     <string name="remote_security_password_empty">Mehrbani wka password dakhel ka</string>
-    <string name="remote_security_password_required">Password ba 4-32 tori we.</string>
+    <string name="remote_security_password_required">Password ba 8-32 tori we.</string>
     <string name="remote_security_password_set">Password pa bryalitob sara update shwa</string>
     <string name="remote_security_sessions_cleared">Tol sessions logout shwe</string>
     <string name="remote_security_title">Lirai Amniyat</string>

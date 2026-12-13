@@ -39,6 +39,15 @@ public class MiniAppsReorderBottomSheet extends BottomSheetDialogFragment {
     public static final String RESULT_KEY = "mini_apps_reorder_result";
 
     /** Source of truth for every mini app id (order here = default sidebar order). */
+    /** Mini apps that are only "Coming Soon" stubs: hidden everywhere (sidebar, settings grid, reorder sheet). */
+    private static final java.util.Set<String> PLACEHOLDER_IDS = new java.util.HashSet<>(java.util.Arrays.asList(
+            "compass", "sound_meter", "sensor_dashboard", "speedometer", "clinometer",
+            "pedometer", "metal_detector", "parking_marker", "qr_generator"));
+
+    public static boolean isPlaceholder(String id) {
+        return PLACEHOLDER_IDS.contains(id);
+    }
+
     public static final String[] ALL_MINI_APP_IDS = {
         "torch", "qr_scanner", "compass", "sound_meter", "sensor_dashboard",
         "speedometer", "clinometer", "pedometer", "metal_detector",
@@ -227,13 +236,14 @@ public class MiniAppsReorderBottomSheet extends BottomSheetDialogFragment {
             for (String id : ALL_MINI_APP_IDS) {
                 if (!order.contains(id)) order.add(id);
             }
+            order.removeAll(PLACEHOLDER_IDS);
             count = prefs.getSidebarMiniAppsCount();
             count = Math.max(1, Math.min(count, order.size()));
         } catch (Exception e) {
             FLog.w("MiniAppsReorder", "Failed to load state", e);
             order.clear();
-            for (String id : ALL_MINI_APP_IDS) order.add(id);
-            count = 3;
+            for (String id : ALL_MINI_APP_IDS) if (!isPlaceholder(id)) order.add(id);
+            count = 2;
         }
     }
 

@@ -68,7 +68,7 @@ public class BehaviorSettingsFragment extends BaseFragment {
             });
         }
         if (toggleAutoUpdate != null) {
-            boolean enabled = prefs.sharedPreferences.getBoolean("auto_update_check_enabled", true);
+            boolean enabled = prefs.sharedPreferences.getBoolean("auto_update_check_enabled", false);
             toggleAutoUpdate.setChecked(enabled);
             toggleAutoUpdate.setOnCheckedChangeListener((buttonView, isChecked) -> {
                 prefs.sharedPreferences.edit().putBoolean("auto_update_check_enabled", isChecked).apply();
@@ -85,7 +85,7 @@ public class BehaviorSettingsFragment extends BaseFragment {
             valueOnboardingState.setText(prefs.isShowOnboarding() ? getString(R.string.setting_enabled) : getString(R.string.setting_disabled));
         }
         if (valueAutoUpdateState != null) {
-            boolean enabled = prefs.sharedPreferences.getBoolean("auto_update_check_enabled", true);
+            boolean enabled = prefs.sharedPreferences.getBoolean("auto_update_check_enabled", false);
             valueAutoUpdateState.setText(enabled ? getString(R.string.setting_enabled) : getString(R.string.setting_disabled));
         }
     }
