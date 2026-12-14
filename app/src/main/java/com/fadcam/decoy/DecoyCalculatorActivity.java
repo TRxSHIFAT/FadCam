@@ -8,7 +8,6 @@ import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -22,80 +21,146 @@ import com.fadcam.MainActivity;
  */
 public class DecoyCalculatorActivity extends Activity {
 
+    private static final int BG = 0xFF0B0B0C, PANEL = 0xFF1E1E1F, KEY = 0xFF1F1F21,
+            EDGE = 0xFF38383A, ACCENT = 0xFFE53935;
+
     private TextView display;
+    private TextView preview;
     private final StringBuilder expr = new StringBuilder();
+    private final java.util.ArrayList<String> history = new java.util.ArrayList<>();
     private boolean justEvaluated = false;
 
     private static final String[][] KEYS = {
-            {"C", "\u232B", "%", "\u00F7"},
+            {"C", "\u00B1", "%", "\u00F7"},
             {"7", "8", "9", "\u00D7"},
             {"4", "5", "6", "\u2212"},
             {"1", "2", "3", "+"},
-            {"\u00B1", "0", ".", "="},
+            {"0", ".", "\u232B", "="},
     };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        getWindow().setStatusBarColor(0xFF121212);
-        getWindow().setNavigationBarColor(0xFF121212);
+        getWindow().setStatusBarColor(PANEL);
+        getWindow().setNavigationBarColor(BG);
 
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(0xFF121212);
-        final int pad = dp(12);
-        root.setPadding(pad, pad, pad, pad);
+        LinearLayout root = column();
+        root.setBackgroundColor(BG);
         root.setOnApplyWindowInsetsListener((v, insets) -> {
-            v.setPadding(pad + insets.getSystemWindowInsetLeft(), pad + insets.getSystemWindowInsetTop(),
-                    pad + insets.getSystemWindowInsetRight(), pad + insets.getSystemWindowInsetBottom());
+            v.setPadding(insets.getSystemWindowInsetLeft(), 0,
+                    insets.getSystemWindowInsetRight(), insets.getSystemWindowInsetBottom());
+            View top = ((ViewGroup) v).getChildAt(0);
+            top.setPadding(dp(24), insets.getSystemWindowInsetTop() + dp(12), dp(16), dp(16));
             return insets;
         });
 
-        display = new TextView(this);
-        display.setGravity(Gravity.END | Gravity.BOTTOM);
-        display.setTextColor(Color.WHITE);
-        display.setMaxLines(1);
-        display.setPadding(dp(8), dp(8), dp(8), dp(16));
-        TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(display, 22, 64, 2,
-                android.util.TypedValue.COMPLEX_UNIT_SP);
-        root.addView(display, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, 0, 2f));
+        LinearLayout panel = column();
+        float r = dp(28);
+        GradientDrawable panelBg = new GradientDrawable();
+        panelBg.setColor(PANEL);
+        panelBg.setCornerRadii(new float[]{0, 0, 0, 0, r, r, r, r});
+        panel.setBackground(panelBg);
+        panel.setPadding(dp(24), dp(12), dp(16), dp(16));
 
-        LinearLayout pad4 = new LinearLayout(this);
-        pad4.setOrientation(LinearLayout.VERTICAL);
+        LinearLayout bar = new LinearLayout(this);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        TextView title = text(20, Color.WHITE, Gravity.START);
+        title.setText("Calculator");
+        bar.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        TextView clock = text(24, 0xFF9E9E9E, Gravity.CENTER);
+        clock.setText("\u21BA");
+        clock.setContentDescription("History");
+        clock.setBackground(ripple(null));
+        clock.setOnClickListener(v -> showHistory());
+        bar.addView(clock, new LinearLayout.LayoutParams(dp(48), dp(48)));
+        panel.addView(bar);
+
+        preview = text(28, 0xFF8E8E93, Gravity.END | Gravity.BOTTOM);
+        preview.setMaxLines(1);
+        preview.setEllipsize(android.text.TextUtils.TruncateAt.START);
+        panel.addView(preview, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        display = text(64, Color.WHITE, Gravity.END | Gravity.CENTER_VERTICAL);
+        display.setMaxLines(1);
+        TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(display, 24, 68, 2,
+                android.util.TypedValue.COMPLEX_UNIT_SP);
+        panel.addView(display, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(88)));
+        root.addView(panel, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 2f));
+
+        LinearLayout keys = column();
+        keys.setPadding(dp(10), dp(12), dp(10), dp(12));
+        int index = 0;
         for (String[] row : KEYS) {
-            LinearLayout r = new LinearLayout(this);
-            r.setOrientation(LinearLayout.HORIZONTAL);
-            for (final String k : row) {
-                r.addView(makeKey(k), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
+            LinearLayout line = new LinearLayout(this);
+            for (String k : row) {
+                View key = makeKey(k);
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0,
+                        ViewGroup.LayoutParams.MATCH_PARENT, 1f);
+                lp.setMargins(dp(6), dp(6), dp(6), dp(6));
+                line.addView(key, lp);
+                // Staggered entrance.
+                key.setAlpha(0f);
+                key.setTranslationY(dp(24));
+                key.animate().alpha(1f).translationY(0f).setStartDelay(index++ * 14L)
+                        .setDuration(220).start();
             }
-            pad4.addView(r, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+            keys.addView(line, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         }
-        root.addView(pad4, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 5f));
+        root.addView(keys, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 3.4f));
         setContentView(root);
         refresh();
     }
 
+    private LinearLayout column() {
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        return layout;
+    }
+
+    private TextView text(int sp, int color, int gravity) {
+        TextView view = new TextView(this);
+        view.setTextSize(sp);
+        view.setTextColor(color);
+        view.setGravity(gravity);
+        return view;
+    }
+
+    private android.graphics.drawable.Drawable ripple(GradientDrawable content) {
+        GradientDrawable mask = new GradientDrawable();
+        mask.setCornerRadius(dp(18));
+        mask.setColor(Color.WHITE);
+        return new android.graphics.drawable.RippleDrawable(
+                android.content.res.ColorStateList.valueOf(0x40FFFFFF), content, mask);
+    }
+
     private View makeKey(final String label) {
-        Button b = new Button(this);
-        b.setText(label);
-        b.setTextSize(24);
-        b.setAllCaps(false);
-        b.setTextColor(Color.WHITE);
-        b.setStateListAnimator(null);
-        int bg;
-        if ("=".equals(label) || isOp(label)) bg = 0xFFE08A00;
-        else if ("C".equals(label) || "\u232B".equals(label) || "%".equals(label) || "\u00B1".equals(label)) bg = 0xFF4A4A4A;
-        else bg = 0xFF2B2B2B;
-        GradientDrawable d = new GradientDrawable();
-        d.setCornerRadius(dp(18));
-        d.setColor(bg);
-        b.setBackground(d);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
-        lp.setMargins(dp(4), dp(4), dp(4), dp(4));
-        b.setLayoutParams(lp);
-        b.setOnClickListener(v -> onKey(label));
-        return b;
+        boolean equals = "=".equals(label);
+        boolean accent = isOp(label) || "C".equals(label) || "%".equals(label) || "\u00B1".equals(label);
+        TextView key = text(28, equals ? Color.WHITE : accent ? ACCENT : Color.WHITE, Gravity.CENTER);
+        key.setText(label);
+        GradientDrawable shape = new GradientDrawable();
+        shape.setCornerRadius(dp(18));
+        shape.setColor(equals ? ACCENT : KEY);
+        shape.setStroke(dp(1), equals ? ACCENT : EDGE);
+        key.setBackground(ripple(shape));
+        key.setClickable(true);
+        key.setFocusable(true);
+        com.fadcam.Utils.attachPressScale(key);
+        key.setOnClickListener(v -> {
+            v.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP);
+            onKey(label);
+        });
+        return key;
+    }
+
+    private void showHistory() {
+        new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle("History")
+                .setMessage(history.isEmpty() ? "No calculations yet"
+                        : android.text.TextUtils.join("\n\n", history))
+                .setPositiveButton(android.R.string.ok, null)
+                .setNegativeButton("Clear", (dialog, which) -> history.clear())
+                .show();
     }
 
     private static boolean isOp(String s) {
@@ -173,19 +238,44 @@ public class DecoyCalculatorActivity extends Activity {
         }
         try {
             String r = CalcEngine.evaluate(typed);
+            boolean calculation = false;
+            for (int i = 1; i < typed.length(); i++) calculation |= isOp(typed.charAt(i)) || typed.charAt(i) == '%';
             expr.setLength(0);
             expr.append(r.startsWith("-") ? "\u2212" + r.substring(1) : r);
             justEvaluated = true;
             refresh();
+            // Bare numbers are never stored, so a mistyped PIN leaves no trace.
+            if (calculation) {
+                history.add(0, typed + " = " + display.getText());
+                if (history.size() > 20) history.remove(20);
+                preview.setText(typed);
+                display.setAlpha(0f);
+                display.setTranslationY(dp(20));
+                display.animate().alpha(1f).translationY(0f).setDuration(180).start();
+            }
         } catch (ArithmeticException | NumberFormatException e) {
             expr.setLength(0);
             justEvaluated = true;
+            preview.setText("");
             display.setText("Error");
         }
     }
 
     private void refresh() {
         display.setText(expr.length() == 0 ? "0" : expr.toString());
+        // Right after "=" the line above keeps the calculation; otherwise show a live result.
+        if (justEvaluated) return;
+        String live = "";
+        boolean hasOperator = false;
+        for (int i = 1; i < expr.length(); i++) hasOperator |= isOp(expr.charAt(i));
+        if (hasOperator && !isOp(expr.charAt(expr.length() - 1))) {
+            try {
+                live = CalcEngine.evaluate(expr.toString());
+            } catch (ArithmeticException | NumberFormatException e) {
+                live = "";
+            }
+        }
+        preview.setText(live);
     }
 
     private int dp(int v) {
