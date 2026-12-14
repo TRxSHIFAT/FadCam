@@ -14,17 +14,15 @@
     <string name="fadmic_ready">Ready to record</string>
     <string name="fadmic_recordings">FadMic recordings</string>
     <string name="records_filter_audio">Audio</string>
-    <string name="fadmic_card_title">Audio Recording</string>
-    <string name="fadmic_elapsed">ELAPSED TIME</string>
-    <string name="fadmic_tools">Mic Gain · Noise Gate · Format</string>
-    <string name="fadmic_gain">+0dB</string>
-    <string name="fadmic_monitor">Monitor</string>
-    <string name="fadmic_anc">ANC</string>
-    <string name="fadmic_hint">Tap the record button below to start</string>
-    <string name="fadmic_input">Input: Internal Mic (Stereo)</string>
     <string name="fadmic_record">Record</string>
-    <string name="fadmic_soon">Coming in the next update</string>
-    <string name="fadmic_anc_on">Noise reduction on (depends on the phone)</string>
-    <string name="fadmic_anc_off">Noise reduction off</string>
-    <string name="fadmic_anc_idle">Change this before recording</string>
+    <string name="fadmic_noise">Noise cut</string>
+    <string name="fadmic_quality">Quality</string>
+    <string name="fadmic_auto_stop">Auto-stop</string>
+    <string name="fadmic_off">Off</string>
+    <string name="fadmic_minutes">%1$d min</string>
+    <string name="fadmic_mic">Microphone</string>
+    <string name="fadmic_mic_default">Automatic</string>
+    <string name="fadmic_discard_title">Discard this recording?</string>
+    <string name="fadmic_discard">Discard</string>
+    <string name="fadmic_locked">Change this before recording</string>
 </resources>

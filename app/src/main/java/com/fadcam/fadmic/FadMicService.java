@@ -47,7 +47,17 @@ public class FadMicService extends Service {
     private static volatile long segmentStart;
     private static volatile int amplitude;
 
-    static volatile boolean noiseReduction;
+    public static final String ACTION_DISCARD = "com.fadcam.fadmic.DISCARD";
+    static final String PREF_NOISE = "fadmic_noise", PREF_QUALITY = "fadmic_quality",
+            PREF_AUTO_STOP = "fadmic_auto_stop_min", PREF_MIC = "fadmic_mic_id";
+    /** Voice, Standard, High: {bitrate, sample rate, channels}. */
+    static final int[][] QUALITY = {{96_000, 44_100, 1}, {192_000, 48_000, 2}, {320_000, 48_000, 2}};
+
+    static int quality(android.content.SharedPreferences prefs) {
+        return Math.max(0, Math.min(2, prefs.getInt(PREF_QUALITY, 2)));
+    }
+
+    private boolean discard;
 
     public static State getState() { return state; }
     public static int getAmplitude() { return state == State.RECORDING ? amplitude : 0; }
@@ -79,6 +89,12 @@ public class FadMicService extends Service {
                 return;
             }
             if (state == State.RECORDING) amplitude = recorder.getMaxAmplitude();
+            int limit = SharedPreferencesManager.getInstance(FadMicService.this)
+                    .sharedPreferences.getInt(PREF_AUTO_STOP, 0);
+            if (limit > 0 && getElapsedMs() >= limit * 60_000L) {
+                finishRecording();
+                return;
+            }
             handler.postDelayed(this, 100);
         }
     };
@@ -92,6 +108,7 @@ public class FadMicService extends Service {
         String action = intent != null ? intent.getAction() : null;
         if (ACTION_START.equals(action)) startRecording();
         else if (ACTION_PAUSE.equals(action)) togglePause();
+        else if (ACTION_DISCARD.equals(action)) { discard = true; finishRecording(); }
         else finishRecording();
         return START_NOT_STICKY;
     }
@@ -110,16 +127,27 @@ public class FadMicService extends Service {
             }
             recorder = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
                     ? new MediaRecorder(this) : new MediaRecorder();
-            recorder.setAudioSource(noiseReduction
+            android.content.SharedPreferences prefs =
+                    SharedPreferencesManager.getInstance(this).sharedPreferences;
+            int[] quality = QUALITY[quality(prefs)];
+            discard = false;
+            recorder.setAudioSource(prefs.getBoolean(PREF_NOISE, false)
                     ? MediaRecorder.AudioSource.VOICE_COMMUNICATION : MediaRecorder.AudioSource.MIC);
             recorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);
             recorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC);
-            recorder.setAudioSamplingRate(48000);
-            recorder.setAudioEncodingBitRate(320000);
-            recorder.setAudioChannels(2);
+            recorder.setAudioSamplingRate(quality[1]);
+            recorder.setAudioEncodingBitRate(quality[0]);
+            recorder.setAudioChannels(quality[2]);
             openOutput();
             recorder.setOnErrorListener((r, what, extra) -> finishRecording());
             recorder.prepare();
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                int wanted = prefs.getInt(PREF_MIC, -1);
+                for (android.media.AudioDeviceInfo device : getSystemService(android.media.AudioManager.class)
+                        .getDevices(android.media.AudioManager.GET_DEVICES_INPUTS)) {
+                    if (device.getId() == wanted) recorder.setPreferredDevice(device);
+                }
+            }
             recorder.start();
 
             wakeLock = getSystemService(PowerManager.class)
@@ -182,15 +210,19 @@ public class FadMicService extends Service {
             recorder = null;
         }
         if (outputFile != null && outputFile.exists()) {
-            if (saved) {
+            if (saved && !discard) {
                 File finalFile = new File(outputFile.getParentFile(),
                         outputFile.getName().substring("temp_".length()));
                 saved = outputFile.renameTo(finalFile);
-                if (saved) notifyRecords(finalFile);
+                if (saved) {
+                    com.fadcam.data.VideoIndexRepository.getInstance(this).invalidateIndex();
+                    notifyRecords(finalFile);
+                }
             } else if (!outputFile.delete()) {
                 FLog.w(TAG, "Could not delete empty file");
             }
         }
+        if (discard) saved = false;
         if (saved) toast(R.string.fadmic_saved);
         outputFile = null;
         if (wakeLock != null && wakeLock.isHeld()) wakeLock.release();
