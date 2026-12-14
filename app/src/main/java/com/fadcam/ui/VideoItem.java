@@ -20,6 +20,7 @@ public class VideoItem {
         SCREEN,
         FADITOR,
         STREAM,
+        AUDIO,
         SHOT,
         MINIAPPS,
         UNKNOWN

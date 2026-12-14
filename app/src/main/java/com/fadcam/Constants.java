@@ -534,6 +534,8 @@ public abstract class Constants {
     public static final String RECORDING_SUBDIR_FADITOR_CONVERTED = "Converted";
     public static final String RECORDING_SUBDIR_FADITOR_MERGE = "Merge";
     public static final String RECORDING_SUBDIR_STREAM = "Stream";
+    public static final String RECORDING_SUBDIR_FADMIC = "FadMic";
+    public static final String AUDIO_FILE_EXTENSION = ".m4a";
     public static final String RECORDING_SUBDIR_SHOT = "FadShot";
     public static final String RECORDING_SUBDIR_SHOT_BACK = "Back";
     public static final String RECORDING_SUBDIR_SHOT_SELFIE = "Selfie";

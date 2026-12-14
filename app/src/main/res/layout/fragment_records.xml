@@ -455,6 +455,13 @@
                     android:text="@string/records_filter_stream" />
 
                 <com.fadcam.ui.utils.AnimatedChip
+                    android:id="@+id/chip_filter_audio"
+                    style="@style/Widget.FadCam.RecordsFilterChip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/records_filter_audio" />
+
+                <com.fadcam.ui.utils.AnimatedChip
                     android:id="@+id/chip_filter_shot"
                     style="@style/Widget.FadCam.RecordsFilterChip"
                     android:layout_width="wrap_content"

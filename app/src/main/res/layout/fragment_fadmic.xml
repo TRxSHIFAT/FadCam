@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="?android:colorBackground" android:clipChildren="false" android:clipToPadding="false">
+
+    <!-- Fixed Header -->
+    <androidx.constraintlayout.widget.ConstraintLayout android:id="@+id/header_bar" android:layout_width="0dp" android:layout_height="wrap_content" android:paddingStart="@dimen/home_header_padding_h" android:paddingEnd="@dimen/home_header_padding_h" android:background="@drawable/header_bar_rounded_bg" app:layout_constraintTop_toTopOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" android:clipChildren="false" android:clipToPadding="false">
+
+        <!-- Hamburger menu button with badge -->
+        <FrameLayout
+            android:id="@+id/hamburgerBtnContainer"
+            android:layout_width="@dimen/home_header_hamburger_w"
+            android:layout_height="@dimen/home_header_hamburger_h"
+            android:layout_marginEnd="@dimen/home_header_hamburger_margin_end"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent">
+
+            <ImageView
+                android:id="@+id/btnHamburgerMenu"
+                android:layout_width="@dimen/home_header_hamburger_icon"
+                android:layout_height="@dimen/home_header_hamburger_icon"
+                android:layout_gravity="center_vertical|start"
+                android:padding="2dp"
+                android:src="@drawable/ic_home_hamburger"
+                app:tint="@android:color/white"
+                android:contentDescription="@string/home_menu"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:clickable="true"
+                android:focusable="true"
+                android:nextFocusDown="@+id/ivAppTitle" />
+
+            <!-- Update Badge -->
+            <TextView
+                android:id="@+id/hamburgerBadgeDot"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|end"
+                android:text="Update"
+                android:textSize="8sp"
+                android:textStyle="bold"
+                android:textColor="?attr/homeRailSegmentActiveText"
+                android:background="@drawable/badge_update_bg"
+                android:paddingHorizontal="4dp"
+                android:paddingVertical="1dp"
+                android:visibility="gone" />
+
+        </FrameLayout>
+
+        <!-- App Title (centered) -->
+        <ImageView android:id="@+id/ivAppTitle" android:layout_width="@dimen/home_header_logo_w" android:layout_height="@dimen/home_header_logo_h" android:src="@drawable/menu_icon_unknown" android:translationX="2dp" android:focusable="true" android:nextFocusUp="@+id/btnHamburgerMenu" android:nextFocusDown="@+id/segment_fadcam" app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <include android:id="@+id/mode_switcher" layout="@layout/mode_switcher_segmented"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/home_switcher_margin_h" android:layout_marginEnd="@dimen/home_switcher_margin_h"
+        app:layout_constraintTop_toBottomOf="@id/header_bar" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" />
+
+    <LinearLayout android:id="@+id/fadmicContent" android:layout_width="0dp" android:layout_height="0dp"
+        android:orientation="vertical" android:paddingStart="@dimen/home_preview_margin_h" android:paddingEnd="@dimen/home_preview_margin_h"
+        android:paddingTop="8dp" android:paddingBottom="8dp"
+        app:layout_constraintTop_toBottomOf="@id/mode_switcher" app:layout_constraintBottom_toTopOf="@id/fadmicControls"
+        app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent">
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginEnd="6dp"
+                app:cardBackgroundColor="?attr/homeRailCardSurface" app:cardCornerRadius="12dp"
+                app:cardElevation="2dp" app:strokeColor="?attr/homeRailCardBorder" app:strokeWidth="1dp">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical" android:padding="12dp">
+                    <com.fadcam.ui.utils.AnimatedTextView android:id="@+id/tvFadMicSpace"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="—"
+                        android:textColor="?attr/homeRailTextPrimary" android:textSize="@dimen/home_text_rail_title" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/storage_available_space"
+                        android:textColor="?attr/homeRailTextSecondary" android:textSize="@dimen/home_text_rail_subtitle" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" 
+                app:cardBackgroundColor="?attr/homeRailCardSurface" app:cardCornerRadius="12dp"
+                app:cardElevation="2dp" app:strokeColor="?attr/homeRailCardBorder" app:strokeWidth="1dp">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical" android:padding="12dp">
+                    <com.fadcam.ui.utils.AnimatedTextView android:id="@+id/tvFadMicCount"
+                        android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0"
+                        android:textColor="?attr/homeRailTextPrimary" android:textSize="@dimen/home_text_rail_title" android:textStyle="bold" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/fadmic_recordings"
+                        android:textColor="?attr/homeRailTextSecondary" android:textSize="@dimen/home_text_rail_subtitle" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
+
+        <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="0dp"
+            android:layout_weight="1" android:layout_marginTop="8dp" app:cardBackgroundColor="?attr/homeRailCardSurface"
+            app:cardCornerRadius="12dp" app:cardElevation="2dp" app:strokeColor="?attr/homeRailAccent"
+            app:strokeWidth="@dimen/home_preview_stroke_width">
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
+                android:orientation="vertical" android:gravity="center" android:padding="16dp">
+                <ImageView android:id="@+id/ivFadMicIcon" android:layout_width="56dp" android:layout_height="56dp"
+                    android:src="@drawable/ic_mic" app:tint="?attr/homeRailAccent" android:contentDescription="@null" />
+                <TextView android:id="@+id/tvFadMicState" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp" android:text="@string/fadmic_ready"
+                    android:textColor="?attr/homeRailTextSecondary" android:textSize="@dimen/home_text_rail_subtitle" />
+                <TextView android:id="@+id/tvFadMicTimer" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="00:00:00" android:fontFeatureSettings="tnum" android:textColor="?attr/colorHeading"
+                    android:textSize="44sp" android:textStyle="bold" />
+                <com.fadcam.fadmic.FadMicWaveView android:id="@+id/fadmicWave" android:layout_width="match_parent"
+                    android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="12dp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/fadmicControls" android:layout_width="0dp" android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/home_controls_bottom_margin" android:paddingTop="@dimen/home_controls_padding_v"
+        android:paddingBottom="@dimen/home_controls_padding_v" android:gravity="center" android:orientation="horizontal"
+        app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent">
+
+        <com.fadcam.ui.utils.AnimatedMaterialButton android:id="@+id/buttonFadMicStartStop"
+            android:layout_width="wrap_content" android:layout_height="@dimen/home_control_btn_size"
+            android:minWidth="@dimen/home_control_start_min_w" android:maxLines="1"
+            app:icon="@drawable/play_button_rounded" app:iconTint="@color/white" app:iconSize="@dimen/home_control_icon_start"
+            android:background="@drawable/control_button_bg_green" android:textColor="@color/white" android:text="@string/button_start" />
+
+        <com.google.android.material.button.MaterialButton android:id="@+id/buttonFadMicPause"
+            android:layout_width="@dimen/home_control_btn_size" android:layout_height="@dimen/home_control_btn_size"
+            android:layout_marginStart="@dimen/home_control_gap" app:icon="@drawable/pause_rounded" app:iconTint="@color/white"
+            app:iconSize="@dimen/home_control_icon_pause" app:iconGravity="textStart" app:iconPadding="0dp"
+            android:enabled="false" android:background="@drawable/control_button_bg_orange" app:cornerRadius="@dimen/home_control_corner" />
+    </LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

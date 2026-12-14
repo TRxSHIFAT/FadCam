@@ -5,25 +5,22 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
-import android.content.ContentValues;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
 import android.media.MediaRecorder;
-import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
-import android.os.ParcelFileDescriptor;
 import android.os.PowerManager;
 import android.os.SystemClock;
-import android.provider.MediaStore;
 import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.ServiceCompat;
 
+import com.fadcam.Constants;
 import com.fadcam.FLog;
 import com.fadcam.R;
 import com.fadcam.SharedPreferencesManager;
@@ -67,9 +64,7 @@ public class FadMicService extends Service {
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private MediaRecorder recorder;
-    private ParcelFileDescriptor descriptor;
-    private Uri mediaUri;
-    private File legacyFile;
+    private File outputFile; // "temp_" prefix hides it from Records until it is complete
     private PowerManager.WakeLock wakeLock;
 
     private final Runnable tick = new Runnable() {
@@ -140,26 +135,15 @@ public class FadMicService extends Service {
     }
 
     private void openOutput() throws Exception {
-        String name = "FadMic_"
-                + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date()) + ".m4a";
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            ContentValues values = new ContentValues();
-            values.put(MediaStore.Audio.Media.DISPLAY_NAME, name);
-            values.put(MediaStore.Audio.Media.MIME_TYPE, "audio/mp4");
-            values.put(MediaStore.Audio.Media.RELATIVE_PATH, "Music/FadMic");
-            values.put(MediaStore.Audio.Media.IS_PENDING, 1);
-            mediaUri = getContentResolver().insert(
-                    MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, values);
-            if (mediaUri == null) throw new IllegalStateException("MediaStore insert failed");
-            descriptor = getContentResolver().openFileDescriptor(mediaUri, "w");
-            if (descriptor == null) throw new IllegalStateException("No file descriptor");
-            recorder.setOutputFile(descriptor.getFileDescriptor());
-        } else {
-            File dir = new File(getExternalFilesDir(null), "FadMic");
-            if (!dir.exists() && !dir.mkdirs()) throw new IllegalStateException("mkdir failed");
-            legacyFile = new File(dir, name);
-            recorder.setOutputFile(legacyFile.getAbsolutePath());
-        }
+        File external = getExternalFilesDir(null);
+        if (external == null) throw new IllegalStateException("Storage unavailable");
+        File dir = new File(new File(external, Constants.RECORDING_DIRECTORY),
+                Constants.RECORDING_SUBDIR_FADMIC);
+        if (!dir.exists() && !dir.mkdirs()) throw new IllegalStateException("mkdir failed");
+        outputFile = new File(dir, "temp_FadMic_"
+                + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date())
+                + Constants.AUDIO_FILE_EXTENSION);
+        recorder.setOutputFile(outputFile.getAbsolutePath());
     }
 
     private void togglePause() {
@@ -194,33 +178,32 @@ public class FadMicService extends Service {
             recorder.release();
             recorder = null;
         }
-        try {
-            if (descriptor != null) descriptor.close();
-        } catch (Exception e) {
-            FLog.w(TAG, "Close failed", e);
-        }
-        descriptor = null;
-        if (mediaUri != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        if (outputFile != null && outputFile.exists()) {
             if (saved) {
-                ContentValues values = new ContentValues();
-                values.put(MediaStore.Audio.Media.IS_PENDING, 0);
-                getContentResolver().update(mediaUri, values, null, null);
-            } else {
-                getContentResolver().delete(mediaUri, null, null);
+                File finalFile = new File(outputFile.getParentFile(),
+                        outputFile.getName().substring("temp_".length()));
+                saved = outputFile.renameTo(finalFile);
+                if (saved) notifyRecords(finalFile);
+            } else if (!outputFile.delete()) {
+                FLog.w(TAG, "Could not delete empty file");
             }
         }
-        if (!saved && legacyFile != null && legacyFile.exists() && !legacyFile.delete()) {
-            FLog.w(TAG, "Could not delete empty file");
-        }
         if (saved) toast(R.string.fadmic_saved);
-        mediaUri = null;
-        legacyFile = null;
+        outputFile = null;
         if (wakeLock != null && wakeLock.isHeld()) wakeLock.release();
         wakeLock = null;
         state = State.IDLE;
         accumulatedMs = 0;
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE);
         stopSelf();
+    }
+
+    private void notifyRecords(File file) {
+        sendBroadcast(new Intent(Constants.ACTION_RECORDING_COMPLETE)
+                .setPackage(getPackageName())
+                .putExtra(Constants.EXTRA_RECORDING_SUCCESS, true)
+                .putExtra(Constants.EXTRA_RECORDING_URI_STRING,
+                        android.net.Uri.fromFile(file).toString()));
     }
 
     @Override
@@ -236,7 +219,8 @@ public class FadMicService extends Service {
                             NotificationManager.IMPORTANCE_LOW));
         }
         PendingIntent open = PendingIntent.getActivity(this, 0,
-                new Intent(this, FadMicActivity.class), PendingIntent.FLAG_IMMUTABLE);
+                new Intent(this, com.fadcam.MainActivity.class)
+                        .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE);
         boolean paused = state == State.PAUSED;
         return new NotificationCompat.Builder(this, CHANNEL)
                 .setSmallIcon(android.R.drawable.ic_btn_speak_now)

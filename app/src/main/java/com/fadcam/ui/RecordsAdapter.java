@@ -1072,9 +1072,20 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
         holder.imageViewThumbnail.setImageResource(placeholderFor(isImage));
     }
 
+    private static boolean isAudio(@Nullable Uri uri) {
+        return uri != null && String.valueOf(uri.getLastPathSegment())
+                .toLowerCase(java.util.Locale.ROOT).endsWith(Constants.AUDIO_FILE_EXTENSION);
+    }
+
     private void setThumbnail(RecordViewHolder holder, Uri videoUri, boolean isImage) {
         if (holder.imageViewThumbnail == null || context == null)
             return;
+        if (isAudio(videoUri)) {
+            Glide.with(context).clear(holder.imageViewThumbnail);
+            holder.imageViewThumbnail.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+            holder.imageViewThumbnail.setImageResource(R.drawable.ic_mic);
+            return;
+        }
         // Honor user preference: hide thumbnails if requested
         try {
             if (sharedPreferencesManager != null && sharedPreferencesManager.isHideThumbnailsEnabled()) {
@@ -2151,7 +2162,7 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             // Direct YouTube upload intent: try package-targeted intent first, fall back to
             // chooser on failure
             Intent intent = new Intent(Intent.ACTION_SEND);
-            intent.setType("video/*");
+            intent.setType((isAudio(videoItem.uri) ? "audio/mp4" : "video/*"));
             intent.putExtra(Intent.EXTRA_STREAM, shareUri);
             intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             intent.setPackage("com.google.android.youtube");
@@ -2168,7 +2179,7 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                     FLog.d(TAG, "YouTube package-targeted intents failed, falling back to generic share");
                     Intent chooserIntent = Intent.createChooser(
                             new Intent(Intent.ACTION_SEND)
-                                    .setType("video/*")
+                                    .setType((isAudio(videoItem.uri) ? "audio/mp4" : "video/*"))
                                     .putExtra(Intent.EXTRA_STREAM, shareUri)
                                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),
                             "Upload to YouTube");
@@ -2183,7 +2194,7 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                 Uri shareUri = getShareableUri(videoItem.uri);
                 Intent chooserIntent = Intent.createChooser(
                         new Intent(Intent.ACTION_SEND)
-                                .setType("video/*")
+                                .setType((isAudio(videoItem.uri) ? "audio/mp4" : "video/*"))
                                 .putExtra(Intent.EXTRA_STREAM, shareUri)
                                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),
                         "Upload to YouTube");
@@ -2220,7 +2231,7 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             // back to chooser on failure
             Intent intent = ShareCompat.IntentBuilder.from((Activity) context)
                     .setStream(shareUri)
-                    .setType("video/*")
+                    .setType((isAudio(videoItem.uri) ? "audio/mp4" : "video/*"))
                     .getIntent()
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
 
@@ -2237,7 +2248,7 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                     Intent chooserIntent = Intent.createChooser(
                             ShareCompat.IntentBuilder.from((Activity) context)
                                     .setStream(shareUri)
-                                    .setType("video/*")
+                                    .setType((isAudio(videoItem.uri) ? "audio/mp4" : "video/*"))
                                     .getIntent()
                                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),
                             "Upload to Drive");
@@ -2252,7 +2263,7 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                 Uri shareUri = getShareableUri(videoItem.uri);
                 Intent chooserIntent = Intent.createChooser(
                         new Intent(Intent.ACTION_SEND)
-                                .setType("video/*")
+                                .setType((isAudio(videoItem.uri) ? "audio/mp4" : "video/*"))
                                 .putExtra(Intent.EXTRA_STREAM, shareUri)
                                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),
                         "Upload to Drive");
@@ -2312,7 +2323,7 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
             }
 
             Intent intent = new Intent(Intent.ACTION_VIEW);
-            intent.setDataAndType(shareUri, "video/*");
+            intent.setDataAndType(shareUri, (isAudio(videoItem.uri) ? "audio/mp4" : "video/*"));
             intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
 
             Intent chooser = Intent.createChooser(intent, context.getString(R.string.chooser_open_with));
@@ -2324,7 +2335,7 @@ public class RecordsAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder
                 Uri shareUri = getShareableUri(videoItem.uri);
                 Intent chooserIntent = Intent.createChooser(
                         new Intent(Intent.ACTION_SEND)
-                                .setType("video/*")
+                                .setType((isAudio(videoItem.uri) ? "audio/mp4" : "video/*"))
                                 .putExtra(Intent.EXTRA_STREAM, shareUri)
                                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),
                         context.getString(R.string.chooser_open_with));
