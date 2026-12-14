@@ -47,6 +47,8 @@ public class FadMicService extends Service {
     private static volatile long segmentStart;
     private static volatile int amplitude;
 
+    static volatile boolean noiseReduction;
+
     public static State getState() { return state; }
     public static int getAmplitude() { return state == State.RECORDING ? amplitude : 0; }
     public static long getElapsedMs() {
@@ -108,12 +110,13 @@ public class FadMicService extends Service {
             }
             recorder = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
                     ? new MediaRecorder(this) : new MediaRecorder();
-            recorder.setAudioSource(MediaRecorder.AudioSource.MIC);
+            recorder.setAudioSource(noiseReduction
+                    ? MediaRecorder.AudioSource.VOICE_COMMUNICATION : MediaRecorder.AudioSource.MIC);
             recorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4);
             recorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC);
             recorder.setAudioSamplingRate(48000);
-            recorder.setAudioEncodingBitRate(192000);
-            recorder.setAudioChannels(1);
+            recorder.setAudioEncodingBitRate(320000);
+            recorder.setAudioChannels(2);
             openOutput();
             recorder.setOnErrorListener((r, what, extra) -> finishRecording());
             recorder.prepare();

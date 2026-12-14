@@ -39,7 +39,7 @@ public class FadMicHomeFragment extends Fragment {
     private TextView status;
     private TextView count;
     private TextView space;
-    private ImageView micIcon;
+    private long lastClockMs;
     private FadMicWaveView wave;
     private MaterialButton startStop;
     private MaterialButton pause;
@@ -75,7 +75,6 @@ public class FadMicHomeFragment extends Fragment {
         status = view.findViewById(R.id.tvFadMicState);
         count = view.findViewById(R.id.tvFadMicCount);
         space = view.findViewById(R.id.tvFadMicSpace);
-        micIcon = view.findViewById(R.id.ivFadMicIcon);
         wave = view.findViewById(R.id.fadmicWave);
         startStop = view.findViewById(R.id.buttonFadMicStartStop);
         pause = view.findViewById(R.id.buttonFadMicPause);
@@ -90,6 +89,25 @@ public class FadMicHomeFragment extends Fragment {
 
         startStop.setOnClickListener(v -> onStartStop());
         pause.setOnClickListener(v -> send(FadMicService.ACTION_PAUSE));
+
+        for (int id : new int[]{R.id.tileFadMicGain, R.id.tileFadMicMonitor,
+                R.id.btnFadMicMute, R.id.btnFadMicSettings}) {
+            view.findViewById(id).setOnClickListener(v ->
+                    Toast.makeText(requireContext(), R.string.fadmic_soon, Toast.LENGTH_SHORT).show());
+        }
+        view.findViewById(R.id.tileFadMicGain).setAlpha(0.5f);
+        view.findViewById(R.id.tileFadMicMonitor).setAlpha(0.5f);
+        View anc = view.findViewById(R.id.tileFadMicAnc);
+        anc.setAlpha(FadMicService.noiseReduction ? 1f : 0.6f);
+        anc.setOnClickListener(v -> {
+            int message = R.string.fadmic_anc_idle;
+            if (FadMicService.getState() == FadMicService.State.IDLE) {
+                FadMicService.noiseReduction = !FadMicService.noiseReduction;
+                v.setAlpha(FadMicService.noiseReduction ? 1f : 0.6f);
+                message = FadMicService.noiseReduction ? R.string.fadmic_anc_on : R.string.fadmic_anc_off;
+            }
+            Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show();
+        });
 
         View content = view.findViewById(R.id.fadmicContent);
         content.setAlpha(0f);
@@ -127,8 +145,14 @@ public class FadMicHomeFragment extends Fragment {
                 seconds / 3600, (seconds / 60) % 60, seconds % 60));
         int amplitude = FadMicService.getAmplitude();
         if (state != FadMicService.State.PAUSED) wave.push(amplitude);
-        float scale = 1f + 0.25f * (float) Math.sqrt(amplitude / 32767f);
-        micIcon.animate().scaleX(scale).scaleY(scale).setDuration(80).start();
+        long now = System.currentTimeMillis();
+        if (now - lastClockMs > 1000) {
+            lastClockMs = now;
+            ((TextView) requireView().findViewById(R.id.tvFadMicClock))
+                    .setText(android.text.format.DateFormat.format("hh:mm a", now));
+            ((TextView) requireView().findViewById(R.id.tvFadMicDate))
+                    .setText(android.text.format.DateFormat.format("EEE, MMM d", now));
+        }
         if (state == shownState) return;
         shownState = state;
 
@@ -136,11 +160,9 @@ public class FadMicHomeFragment extends Fragment {
         boolean paused = state == FadMicService.State.PAUSED;
         status.setText(!active ? R.string.fadmic_ready
                 : paused ? R.string.fadmic_paused : R.string.fadmic_recording);
-        startStop.setText(active ? R.string.fadmic_stop : R.string.button_start);
+        startStop.setText(active ? R.string.fadmic_stop : R.string.fadmic_record);
         startStop.setIconResource(active ? R.drawable.stop_rounded : R.drawable.play_button_rounded);
-        startStop.setBackgroundResource(active
-                ? R.drawable.control_button_bg_red : R.drawable.control_button_bg_green);
-        pause.setEnabled(active);
+                pause.setEnabled(active);
         pause.setIconResource(paused ? R.drawable.play_button_rounded : R.drawable.pause_rounded);
         if (!active) updateStats();
     }
@@ -151,8 +173,16 @@ public class FadMicHomeFragment extends Fragment {
         File[] files = new File(new File(external, Constants.RECORDING_DIRECTORY),
                 Constants.RECORDING_SUBDIR_FADMIC).listFiles((dir, name) ->
                 !name.startsWith("temp_") && name.endsWith(Constants.AUDIO_FILE_EXTENSION));
-        count.setText(String.valueOf(files == null ? 0 : files.length));
-        space.setText(Formatter.formatShortFileSize(requireContext(), external.getUsableSpace()));
+        long used = 0;
+        if (files != null) for (File file : files) used += file.length();
+        count.setText("Files: " + (files == null ? 0 : files.length));
+        ((TextView) requireView().findViewById(R.id.tvFadMicUsed))
+                .setText("Used: " + Formatter.formatShortFileSize(requireContext(), used));
+        long free = external.getUsableSpace();
+        space.setText(Formatter.formatShortFileSize(requireContext(), free));
+        long seconds = free / (320_000 / 8);
+        ((TextView) requireView().findViewById(R.id.tvFadMicLeft)).setText(String.format(Locale.US,
+                "%dd %dh %dm", seconds / 86400, seconds % 86400 / 3600, seconds % 3600 / 60));
     }
 
     private void startRefreshing() {
