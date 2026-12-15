@@ -408,6 +408,7 @@ public class RecordsFragment extends BaseFragment implements
     private com.fadcam.ui.utils.AnimatedChip chipFilterScreen;
     private com.fadcam.ui.utils.AnimatedChip chipFilterFaditor;
     private com.fadcam.ui.utils.AnimatedChip chipFilterStream;
+    private com.fadcam.ui.utils.AnimatedChip chipFilterAudio;
     private com.fadcam.ui.utils.AnimatedChip chipFilterShot;
     private ChipGroup chipGroupRecordsFilter;
     private View cameraFilterRow;
@@ -1844,6 +1845,7 @@ public class RecordsFragment extends BaseFragment implements
         chipFilterScreen = view.findViewById(R.id.chip_filter_screen);
         chipFilterFaditor = view.findViewById(R.id.chip_filter_faditor);
         chipFilterStream = view.findViewById(R.id.chip_filter_stream);
+        chipFilterAudio = view.findViewById(R.id.chip_filter_audio);
         chipFilterShot = view.findViewById(R.id.chip_filter_shot);
         chipGroupRecordsFilter = view.findViewById(R.id.chip_group_records_filter);
         cameraFilterRow = view.findViewById(R.id.records_camera_filter_row);
@@ -2880,6 +2882,8 @@ public class RecordsFragment extends BaseFragment implements
         scanCategoryDirectoryInternal(items, new File(baseDir, Constants.RECORDING_SUBDIR_STREAM), VideoItem.Category.STREAM);
         scanCategoryDirectoryInternal(items, new File(baseDir, Constants.RECORDING_SUBDIR_SHOT), VideoItem.Category.SHOT);
 
+        scanCategoryDirectoryInternal(items, new File(baseDir, Constants.RECORDING_SUBDIR_FADMIC), VideoItem.Category.AUDIO);
+
         // Backward compatibility: include legacy root-level files under FadCam.
         scanLegacyRootInternal(items, baseDir);
         
@@ -3171,6 +3175,16 @@ public class RecordsFragment extends BaseFragment implements
                     FLog.w(TAG, "LOG_GET_SAF: Progressive loading interrupted");
                     break;
                 }
+            }
+        }
+
+        Context audioContext = getContext();
+        File externalDir = audioContext != null ? audioContext.getExternalFilesDir(null) : null;
+        if (externalDir != null) {
+            scanCategoryDirectoryInternal(safVideoItems, new File(new File(externalDir,
+                    Constants.RECORDING_DIRECTORY), Constants.RECORDING_SUBDIR_FADMIC), VideoItem.Category.AUDIO);
+            if (callback != null && !safVideoItems.isEmpty()) {
+                callback.onProgress(new ArrayList<>(safVideoItems), 100, false);
             }
         }
 
@@ -3574,6 +3588,7 @@ public class RecordsFragment extends BaseFragment implements
             if (chipFilterScreen != null) chipFilterScreen.setVisibility(View.GONE);
             if (chipFilterFaditor != null) chipFilterFaditor.setVisibility(View.GONE);
             if (chipFilterStream != null) chipFilterStream.setVisibility(View.GONE);
+            if (chipFilterAudio != null) chipFilterAudio.setVisibility(View.GONE);
             if (chipFilterMiniApps != null) chipFilterMiniApps.setVisibility(View.GONE);
             // FadRec is absent from Lite, so its shot sub-chip has nothing to filter.
             if (chipShotFadrec != null) chipShotFadrec.setVisibility(View.GONE);
@@ -3592,6 +3607,9 @@ public class RecordsFragment extends BaseFragment implements
         }
         if (chipFilterStream != null) {
             chipFilterStream.setOnClickListener(v -> setActiveFilter(VideoItem.Category.STREAM));
+        }
+        if (chipFilterAudio != null) {
+            chipFilterAudio.setOnClickListener(v -> setActiveFilter(VideoItem.Category.AUDIO));
         }
         if (chipFilterShot != null) {
             chipFilterShot.setOnClickListener(v -> setActiveFilter(VideoItem.Category.SHOT));
@@ -3804,6 +3822,7 @@ public class RecordsFragment extends BaseFragment implements
         if (chipFilterScreen != null) chipFilterScreen.setChecked(activeFilter == VideoItem.Category.SCREEN);
         if (chipFilterFaditor != null) chipFilterFaditor.setChecked(activeFilter == VideoItem.Category.FADITOR);
         if (chipFilterStream != null) chipFilterStream.setChecked(activeFilter == VideoItem.Category.STREAM);
+        if (chipFilterAudio != null) chipFilterAudio.setChecked(activeFilter == VideoItem.Category.AUDIO);
         if (chipFilterShot != null) chipFilterShot.setChecked(activeFilter == VideoItem.Category.SHOT);
         if (chipFilterMiniApps != null) chipFilterMiniApps.setChecked(activeFilter == VideoItem.Category.MINIAPPS);
     }
@@ -4025,6 +4044,7 @@ public class RecordsFragment extends BaseFragment implements
         applyChipIcon(chipFilterScreen, R.drawable.screen_recorder);
         applyChipIcon(chipFilterFaditor, R.drawable.ic_edit_cut);
         applyChipIcon(chipFilterStream, R.drawable.ic_wifi);
+        applyChipIcon(chipFilterAudio, R.drawable.ic_mic);
         applyChipIcon(chipFilterShot, R.drawable.ic_chip_add_a_photo);
         applyChipIcon(chipFilterMiniApps, R.drawable.ic_settings);
         applyChipIcon(chipCameraAll, R.drawable.ic_list);
@@ -4045,6 +4065,7 @@ public class RecordsFragment extends BaseFragment implements
         styleFilterChip(chipFilterScreen);
         styleFilterChip(chipFilterFaditor);
         styleFilterChip(chipFilterStream);
+        styleFilterChip(chipFilterAudio);
         styleFilterChip(chipFilterShot);
         styleFilterChip(chipFilterMiniApps);
         styleFilterChip(chipCameraAll);
@@ -4125,6 +4146,8 @@ public class RecordsFragment extends BaseFragment implements
         setChipLabelWithCount(chipFilterScreen, R.string.records_filter_screen, screen);
         setChipLabelWithCount(chipFilterFaditor, R.string.records_filter_faditor, faditor);
         setChipLabelWithCount(chipFilterStream, R.string.records_filter_stream, stream);
+        setChipLabelWithCount(chipFilterAudio, R.string.records_filter_audio,
+                getCategoryCount(VideoItem.Category.AUDIO));
         setChipLabelWithCount(chipFilterShot, R.string.records_filter_shot, shot);
         if (chipFilterMiniApps != null) {
             chipFilterMiniApps.animateSlot(makeChipLabel("Mini Apps", miniapps), 300);
@@ -4181,6 +4204,7 @@ public class RecordsFragment extends BaseFragment implements
         setChipLabelPending(chipFilterScreen, R.string.records_filter_screen);
         setChipLabelPending(chipFilterFaditor, R.string.records_filter_faditor);
         setChipLabelPending(chipFilterStream, R.string.records_filter_stream);
+        setChipLabelPending(chipFilterAudio, R.string.records_filter_audio);
         setChipLabelPending(chipFilterShot, R.string.records_filter_shot);
         if (chipFilterMiniApps != null) {
             chipFilterMiniApps.animateSlot("Mini Apps", 0);
@@ -4247,6 +4271,7 @@ public class RecordsFragment extends BaseFragment implements
         ordered.add(new ChipOrderItem(chipFilterScreen, screen));
         ordered.add(new ChipOrderItem(chipFilterFaditor, faditor));
         ordered.add(new ChipOrderItem(chipFilterStream, stream));
+        ordered.add(new ChipOrderItem(chipFilterAudio, getCategoryCount(VideoItem.Category.AUDIO)));
         ordered.add(new ChipOrderItem(chipFilterShot, shot));
         ordered.add(new ChipOrderItem(chipFilterMiniApps, miniapps));
         Collections.sort(ordered, (a, b) -> Integer.compare(b.count, a.count));
@@ -4340,6 +4365,8 @@ public class RecordsFragment extends BaseFragment implements
                 return R.id.chip_filter_faditor;
             case STREAM:
                 return R.id.chip_filter_stream;
+            case AUDIO:
+                return R.id.chip_filter_audio;
             case SHOT:
                 return R.id.chip_filter_shot;
             case MINIAPPS:
@@ -4434,6 +4461,9 @@ public class RecordsFragment extends BaseFragment implements
         if (uri.contains("/" + Constants.RECORDING_SUBDIR_FADITOR + "/")
                 || uri.contains("%2F" + Constants.RECORDING_SUBDIR_FADITOR + "%2F")) {
             return VideoItem.Category.FADITOR;
+        }
+        if (uri.contains("/" + Constants.RECORDING_SUBDIR_FADMIC + "/")) {
+            return VideoItem.Category.AUDIO;
         }
         if (uri.contains("/" + Constants.RECORDING_SUBDIR_STREAM + "/")
                 || uri.contains("%2F" + Constants.RECORDING_SUBDIR_STREAM + "%2F")) {
@@ -4560,6 +4590,8 @@ public class RecordsFragment extends BaseFragment implements
                 return Constants.RECORDING_SUBDIR_CAMERA;
             case SCREEN:
                 return Constants.RECORDING_SUBDIR_SCREEN;
+            case AUDIO:
+                return Constants.RECORDING_SUBDIR_FADMIC;
             case FADITOR:
                 if (activeFaditorSubtype == VideoItem.FaditorSubtype.CONVERTED) {
                     return Constants.RECORDING_SUBDIR_FADITOR + "/" + Constants.RECORDING_SUBDIR_FADITOR_CONVERTED;
@@ -6120,7 +6152,7 @@ public class RecordsFragment extends BaseFragment implements
         if (fileName == null) return null;
         String lower = fileName.toLowerCase();
         String expectedExt = "." + Constants.RECORDING_FILE_EXTENSION.toLowerCase();
-        if (lower.endsWith(expectedExt)) {
+        if (lower.endsWith(expectedExt) || lower.endsWith(Constants.AUDIO_FILE_EXTENSION)) {
             return VideoItem.MediaType.VIDEO;
         }
         if (lower.endsWith(".jpg") || lower.endsWith(".jpeg") || lower.endsWith(".png") || lower.endsWith(".webp")) {

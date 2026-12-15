@@ -395,8 +395,9 @@
 
     <!-- Universal switch style that adapts to theme colors -->
     <style name="Widget.FadCam.Switch" parent="Widget.MaterialComponents.CompoundButton.Switch">
-        <item name="thumbTint">@color/switch_thumb</item>
-        <item name="trackTint">@color/switch_track</item>
+        <item name="android:thumb">@drawable/fad_switch_thumb</item>
+        <item name="track">@drawable/fad_switch_track</item>
+        <item name="switchMinWidth">60dp</item>
     </style>
 
     <style name="Theme.FadCam.Gold" parent="Theme.Material3.DayNight.NoActionBar">
@@ -975,8 +976,9 @@
 
     <!-- Add additional styles for Snow Veil theme components -->
     <style name="Widget.FadCam.SnowVeil.Switch" parent="Widget.MaterialComponents.CompoundButton.Switch">
-        <item name="thumbTint">@color/black</item>
-        <item name="trackTint">@color/snowveil_theme_accent</item>
+        <item name="android:thumb">@drawable/fad_switch_thumb</item>
+        <item name="track">@drawable/fad_switch_track</item>
+        <item name="switchMinWidth">60dp</item>
     </style>
 
     <style name="Widget.FadCam.SnowVeil.Checkbox" parent="Widget.MaterialComponents.CompoundButton.CheckBox">

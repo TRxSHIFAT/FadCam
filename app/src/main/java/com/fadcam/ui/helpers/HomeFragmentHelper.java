@@ -112,8 +112,7 @@ public class HomeFragmentHelper {
                 break;
 
             case Constants.MODE_FADMIC:
-                // Future: Handle mic recording mode
-                FLog.d(TAG, "FadMic mode will be implemented in future");
+                recreateHomeFragment();
                 break;
         }
     }
@@ -172,9 +171,6 @@ public class HomeFragmentHelper {
             return;
         }
         String mode = sharedPreferencesManager.getCurrentRecordingMode();
-        if (Constants.MODE_FADMIC.equals(mode)) {
-            mode = Constants.MODE_FADCAM;
-        }
         modeSwitcherComponent.setActiveMode(mode);
     }
 

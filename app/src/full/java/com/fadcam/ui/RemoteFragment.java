@@ -267,6 +267,7 @@ public class RemoteFragment extends BaseFragment {
         if (cloudAccountButton != null) {
             cloudAccountButton.setOnClickListener(v -> onCloudAccountClick());
             updateCloudButtonState();
+            cloudAccountButton.setVisibility(View.GONE); // FadCloud account is not used in this fork
         }
         
         // Initialize Cloud Streaming toggle (legacy, kept for compatibility)
@@ -847,11 +848,13 @@ public class RemoteFragment extends BaseFragment {
         
         // Format: "High • 30fps cap • 5 Mbps"
         // (Resolution comes from normal recording settings)
-        String displayText = String.format("%s • %s • %s",
-            preset.getDisplayName(),
-            DisplayLocale.digits(preset.getFps() + "fps", requireContext()),
-            preset.getBitrateString()
-        );
+        String displayText = (preset == StreamQuality.Preset.CUSTOM)
+            ? preset.getDisplayName() + " \u2022 " + com.fadcam.streaming.StreamCustomSettings.summary(requireContext())
+            : String.format("%s • %s • %s",
+                preset.getDisplayName(),
+                DisplayLocale.digits(preset.getFps() + "fps", requireContext()),
+                preset.getBitrateString()
+            );
         
         fpsResolutionText.setText(displayText);
     }

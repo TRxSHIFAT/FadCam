@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" font-family="'Ubuntu','Segoe UI',Arial,sans-serif">
+  <rect width="1200" height="340" rx="28" fill="#0B0B0C"/>
+  <rect x="10" y="10" width="1180" height="320" rx="22" fill="none" stroke="#3A1618" stroke-width="3"/>
+  <circle cx="190" cy="170" r="96" fill="#1E1E1F" stroke="#E53935" stroke-width="8"/>
+  <circle cx="190" cy="170" r="50" fill="#3A1618" stroke="#E53935" stroke-width="4"/>
+  <circle cx="190" cy="170" r="20" fill="#E53935"/>
+  <text x="340" y="165" font-size="96" font-weight="700" fill="#FFFFFF">FadCam <tspan fill="#E53935">Pro</tspan></text>
+  <text x="344" y="222" font-size="30" fill="#AEAEB2">Camera · Screen · Mic · Root-hardened recording</text>
+  <text x="344" y="268" font-size="24" fill="#6E6E73" font-family="monospace">&gt;_ a GPL-3.0 fork of FadCam</text>
+</svg>

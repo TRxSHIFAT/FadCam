@@ -97,7 +97,7 @@ public abstract class Constants {
     public static final String PREF_REMOTE_AUTH_AUTO_LOCK_TIMEOUT = "remote_auth_auto_lock_timeout"; // in minutes, 0 = never
     public static final String PREF_REMOTE_AUTH_SESSIONS = "remote_auth_sessions"; // JSON string of active sessions
     public static final long REMOTE_AUTH_TOKEN_EXPIRY_MS = 24L * 60 * 60 * 1000; // 24 hours
-    public static final int REMOTE_AUTH_MIN_PASSWORD_LENGTH = 4;
+    public static final int REMOTE_AUTH_MIN_PASSWORD_LENGTH = 8;
     public static final int REMOTE_AUTH_MAX_PASSWORD_LENGTH = 32;
     
     /**
@@ -112,6 +112,22 @@ public abstract class Constants {
     // Crimson Bloom
     public static final String PREF_IS_RECORDING_IN_PROGRESS =
         "is_recording_in_progress";
+    /** Root mode kill-switch (RootTuner). Default true; does nothing without root. */
+    public static final String PREF_ROOT_MODE_ENABLED = "root_mode_enabled";
+    /** Individual root tuning switches (all default true; only act while root mode is on). */
+    public static final String PREF_ROOT_FEATURE_OOM = "root_feature_oom";
+    public static final String PREF_ROOT_FEATURE_DOZE = "root_feature_doze";
+    public static final String PREF_ROOT_FEATURE_APPOPS = "root_feature_appops";
+    public static final String PREF_ROOT_FEATURE_BUCKET = "root_feature_bucket";
+    /** Allow RECORD_AUDIO app-op in background (keeps the mic from being silenced when another app is open). */
+    public static final String PREF_ROOT_FEATURE_MIC = "root_feature_mic";
+    /** Resume recording automatically when the process was killed mid-recording (default true). */
+    public static final String PREF_ROOT_AUTO_RESUME = "root_auto_resume";
+    /** Thermal Guardian settings. */
+    public static final String PREF_THERMAL_GUARD_ENABLED = "thermal_guard_enabled";
+    public static final String PREF_THERMAL_AUTO_STOP = "thermal_auto_stop";
+    public static final String PREF_THERMAL_WARN_C = "thermal_warn_c";
+    public static final String PREF_THERMAL_STOP_C = "thermal_stop_c";
     // Camera runtime control preferences (persisted when user changes controls
     // while not recording)
     public static final String PREF_EXPOSURE_COMPENSATION =
@@ -425,6 +441,7 @@ public abstract class Constants {
     public static final String AUDIO_SOURCE_NONE = "none";
     public static final String AUDIO_SOURCE_MIC = "microphone";
     public static final String AUDIO_SOURCE_INTERNAL = "internal"; // Device/system audio via AudioPlaybackCapture (API 29+)
+    public static final String AUDIO_SOURCE_BOTH = "both"; // Mic + device audio mixed together (API 29+; mic only below)
     public static final String EXTRA_SCREEN_RECORDING_MUTED =
         "com.fadcam.EXTRA_SCREEN_RECORDING_MUTED";
     public static final String EXTRA_SCREEN_RECORDING_FORCE_NO_AUDIO =
@@ -517,6 +534,8 @@ public abstract class Constants {
     public static final String RECORDING_SUBDIR_FADITOR_CONVERTED = "Converted";
     public static final String RECORDING_SUBDIR_FADITOR_MERGE = "Merge";
     public static final String RECORDING_SUBDIR_STREAM = "Stream";
+    public static final String RECORDING_SUBDIR_FADMIC = "FadMic";
+    public static final String AUDIO_FILE_EXTENSION = ".m4a";
     public static final String RECORDING_SUBDIR_SHOT = "FadShot";
     public static final String RECORDING_SUBDIR_SHOT_BACK = "Back";
     public static final String RECORDING_SUBDIR_SHOT_SELFIE = "Selfie";

@@ -84,6 +84,13 @@ public class FastFileScanner {
             }
             if (hasPermission) {
                 List<VideoIndexEntity> safResults = scanSaf(safUri);
+                // FadMic audio always lives in app storage.
+                File appDir = context.getExternalFilesDir(null);
+                if (appDir != null) {
+                    scanInternalDirectory(safResults, new File(new File(appDir,
+                            Constants.RECORDING_DIRECTORY), Constants.RECORDING_SUBDIR_FADMIC),
+                            VideoItem.Category.AUDIO);
+                }
                 long elapsed = System.currentTimeMillis() - start;
                 return safResults;
             }
@@ -184,6 +191,9 @@ public class FastFileScanner {
             }
         });
 
+        scanInternalDirectory(results, new File(baseDir, Constants.RECORDING_SUBDIR_FADMIC),
+                VideoItem.Category.AUDIO);
+
         // Legacy root-level files
         scanner.submit(() -> {
             try {
@@ -259,7 +269,8 @@ public class FastFileScanner {
                 Constants.RECORDING_SUBDIR_FADITOR,
                 Constants.RECORDING_SUBDIR_STREAM,
                 Constants.RECORDING_SUBDIR_SHOT,
-                Constants.RECORDING_SUBDIR_MINIAPPS
+                Constants.RECORDING_SUBDIR_MINIAPPS,
+                Constants.RECORDING_SUBDIR_FADMIC
         };
         for (String category : categories) {
             File dir = new File(baseDir, category);
@@ -681,7 +692,7 @@ public class FastFileScanner {
         if (fileName == null) return null;
         String lower = fileName.toLowerCase();
         String expectedExt = "." + Constants.RECORDING_FILE_EXTENSION.toLowerCase();
-        if (lower.endsWith(expectedExt)) return "VIDEO";
+        if (lower.endsWith(expectedExt) || lower.endsWith(Constants.AUDIO_FILE_EXTENSION)) return "VIDEO";
         if (lower.endsWith(".jpg") || lower.endsWith(".jpeg") || lower.endsWith(".png") || lower.endsWith(".webp")) {
             return "IMAGE";
         }

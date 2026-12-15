@@ -46,7 +46,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.fadcam"
+        applicationId = "com.trxshifat.fadcam"
         minSdk = 24
         targetSdk = 36
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -55,7 +55,7 @@ android {
         buildConfigField("boolean", "LITE_EDITION", "false")
         // Free-only weekly Pro reminder. PRO/PRO_PLUS variants compile the flag as false and
         // disable the reminder receivers, so ownership builds never run the feature paths.
-        buildConfigField("boolean", "ENABLE_PRO_REMINDER", "true")
+        buildConfigField("boolean", "ENABLE_PRO_REMINDER", "false") // fork: weekly Pro upsell disabled
         // Which tier this exact APK IS (not what it can upgrade to). Drives the Pro screen:
         // FREE shows the upgrade pitch, PRO / PRO_PLUS show the owner view of the same table.
         // Overridden per flavor/build type below — keep the two in sync with the variant filter.
@@ -65,8 +65,8 @@ android {
         buildConfigField("String", "UPDATE_PRO_REPO", "\"FadCamPro\"")
         // Launcher label per variant: defaultConfig is the base, flavors/build types override,
         // onVariants() below sets the per-variant debug labels (Full beta vs Lite beta).
-        manifestPlaceholders["appLabel"] = "FadCam"
-        manifestPlaceholders["proReminderEnabled"] = "true"
+        manifestPlaceholders["appLabel"] = "FadCam Pro"
+        manifestPlaceholders["proReminderEnabled"] = "false"
         vectorDrawables.useSupportLibrary = true
         
         // Fix 16KB native library alignment for Android 15
@@ -102,7 +102,7 @@ android {
             applicationIdSuffix = ".beta"
             isDebuggable = true
             versionNameSuffix = DEBUG_VERSION_SUFFIX // Increment the beta version suffix for each release. Use `beta1` for the first beta release, then `beta2`, etc.
-            resValue("string", "app_name", "FadCam Beta")
+            resValue("string", "app_name", "FadCam Pro")
             // Debug APKs are signed with the release key too, so a beta install can be
             // updated in place by a release build. No fallback: see signingConfigs.
             signingConfig = signingConfigs.getByName("release")
@@ -335,7 +335,7 @@ android {
         onVariants { variant ->
             if (variant.buildType == "debug") {
                 val isLite = variant.name.startsWith("lite")
-                val label = if (isLite) "FadCam Lite Beta" else "FadCam Beta"
+                val label = if (isLite) "FadCam Lite Beta" else "FadCam Pro"
                 variant.manifestPlaceholders.put("appLabel", label)
                 // The "-betaN" debug suffix belongs to the Full line's beta channel. Lite
                 // ships its beta number inside liteVersionName itself (1.0.0-beta1), so

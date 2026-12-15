@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fadmic_title">FadMic</string>
+    <string name="fadmic_pause">Pause</string>
+    <string name="fadmic_resume">Resume</string>
+    <string name="fadmic_stop">Stop</string>
+    <string name="fadmic_recording">Recording audio</string>
+    <string name="fadmic_paused">Paused</string>
+    <string name="fadmic_saved">Saved to Records</string>
+    <string name="fadmic_failed">Could not record audio</string>
+    <string name="fadmic_busy">Stop video or screen recording first</string>
+    <string name="fadmic_stopped_for_video">FadMic stopped: video or screen recording started</string>
+    <string name="fadmic_need_permission">Microphone permission is required</string>
+    <string name="fadmic_ready">Ready to record</string>
+    <string name="fadmic_recordings">FadMic recordings</string>
+    <string name="records_filter_audio">Audio</string>
+    <string name="fadmic_record">Record</string>
+    <string name="fadmic_noise">Noise cut</string>
+    <string name="fadmic_quality">Quality</string>
+    <string name="fadmic_auto_stop">Auto-stop</string>
+    <string name="fadmic_off">Off</string>
+    <string name="fadmic_minutes">%1$d min</string>
+    <string name="fadmic_mic">Microphone</string>
+    <string name="fadmic_mic_default">Automatic</string>
+    <string name="fadmic_discard_title">Discard this recording?</string>
+    <string name="fadmic_discard">Discard</string>
+    <string name="fadmic_locked">Change this before recording</string>
+</resources>

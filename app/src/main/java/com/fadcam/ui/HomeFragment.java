@@ -7845,7 +7845,7 @@ public class HomeFragment extends BaseFragment {
 
     // --- Updated updateStats Method ---
 
-    private void updateStats() {
+    protected void updateStats() {
 
         // -----------
 

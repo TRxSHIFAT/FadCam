@@ -86,6 +86,7 @@
             <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:orientation="horizontal" android:gravity="center_vertical">
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:visibility="gone"
                     android:text="@string/mini_app_coming_soon"
                     android:textColor="@android:color/white" android:textSize="9sp"
                     android:textStyle="bold" android:textAllCaps="true"
@@ -1348,6 +1349,7 @@
         <!-- Group: Help & Support -->
         <TextView
             android:id="@+id/help_group_title"
+            android:visibility="gone"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/help_section"
@@ -1359,6 +1361,7 @@
 
         <!-- Help group card wrapper -->
         <LinearLayout
+            android:visibility="gone"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
@@ -1611,6 +1614,7 @@
 
             <!-- Two-column footer: left = copyright + website, right = Discord -->
             <LinearLayout
+                android:visibility="gone"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"

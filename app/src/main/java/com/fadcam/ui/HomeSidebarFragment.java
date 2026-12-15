@@ -278,8 +278,11 @@ public class HomeSidebarFragment extends DialogFragment {
                 profilesRow.setVisibility(android.view.View.GONE);
             } else {
                 profilesRow.setOnClickListener(v -> {
-                    showProfilesComingSoon();
+                    androidx.fragment.app.FragmentActivity act = getActivity();
                     dismiss();
+                    if (act != null) {
+                        OverlayNavUtil.show(act, new ProfilesSettingsFragment(), "ProfilesSettingsFragment");
+                    }
                 });
             }
         }
@@ -710,6 +713,7 @@ public class HomeSidebarFragment extends DialogFragment {
             int dividerCursor = 0;
             for (int i = 0; i < count && i < order.size(); i++) {
                 String appId = order.get(i);
+                if (MiniAppsReorderBottomSheet.isPlaceholder(appId)) continue; // "Coming Soon" stubs stay hidden
                 int rowIndex = -1;
                 for (int j = 0; j < MiniAppsReorderBottomSheet.ALL_MINI_APP_IDS.length; j++) {
                     if (MiniAppsReorderBottomSheet.ALL_MINI_APP_IDS[j].equals(appId)) {

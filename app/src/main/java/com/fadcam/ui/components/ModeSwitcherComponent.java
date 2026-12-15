@@ -123,10 +123,9 @@ public class ModeSwitcherComponent {
 
             // Resolve persisted mode (fallback if invalid / coming soon)
             String persisted = sharedPreferencesManager.getCurrentRecordingMode();
-            if (Constants.MODE_FADMIC.equals(persisted)) persisted = Constants.MODE_FADCAM;
             // FadRec (screen recording) is Full-only: hide the segment in Lite
             if (com.fadcam.BuildConfig.LITE_EDITION) {
-                if (Constants.MODE_FADREC.equals(persisted)) persisted = Constants.MODE_FADCAM;
+                if (!Constants.MODE_FADCAM.equals(persisted)) persisted = Constants.MODE_FADCAM;
                 segmentFadRec.setVisibility(android.view.View.GONE);
             }
             currentMode = persisted;
@@ -470,12 +469,6 @@ public class ModeSwitcherComponent {
 
         if (mode.equals(currentMode)) return; // no-op
 
-        if (Constants.MODE_FADMIC.equals(mode)) { // blocked mode
-            showComingSoonToast(context.getString(R.string.fadmic_coming_soon));
-            if (listener != null) listener.onComingSoonRequested("FadMic");
-            return;
-        }
-
         Runnable modeSelectionAction = () -> {
             if (listener == null) return;
             switch (mode) {
@@ -483,6 +476,7 @@ public class ModeSwitcherComponent {
                     listener.onModeSelected(mode);
                     break;
                 case Constants.MODE_FADREC:
+                case Constants.MODE_FADMIC:
                     listener.onModeSelected(mode);
                     break;
                 default:
@@ -582,7 +576,7 @@ public class ModeSwitcherComponent {
                             // Mode change: let handleModeClick drive ONE smooth
                             // slide+pulse to the segment — no settle-then-jump.
                             handleModeClick(mode);
-                            // Blocked mode (e.g. FadMic): glide back to the current mode.
+                            // FadMic opens a screen: glide back to the current mode.
                             if (!mode.equals(currentMode)) {
                                 settlePillToSegment(segmentIndexForMode(currentMode));
                             }
