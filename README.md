@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="docs/banner.svg" alt="NightVault" width="100%">
+<img src="docs/banner.svg" alt="FadCam Pro" width="100%">
 
-# `>_` NightVault
+# `>_` FadCam Pro
 
 **A private, ad-free Android recorder for camera, screen and microphone, with optional root protection for long recordings.**
 
@@ -14,7 +14,7 @@
 </div>
 
 > [!NOTE]
-> NightVault is an independent fork of [FadCam](https://github.com/anonfaded/FadCam) by anonfaded. It is not affiliated with or endorsed by the original project. The app itself still shows the FadCam name and artwork while the rebrand is in progress.
+> FadCam Pro is an independent fork of [FadCam](https://github.com/anonfaded/FadCam) by anonfaded. It is not affiliated with or endorsed by the original project, and "Pro" is only this fork's name, not an official or paid edition. The app name is now FadCam Pro; the icon and in-app artwork are still the original FadCam ones while the rebrand is in progress.
 
 ## `>_` Highlights
 
