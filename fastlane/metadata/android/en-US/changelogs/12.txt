@@ -1,3 +1,0 @@
-## Latest Updates
-- Customizable notification text during recording
-- Show Changelog in Update Available Bottom Sheet   
