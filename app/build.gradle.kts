@@ -10,38 +10,17 @@ android {
     namespace = "com.fadcam"
     compileSdk = 36
 
-    /**
-     * Version suffix for the Full line's debug/beta channel. Lite does NOT inherit it:
-     * Lite's beta number lives inside liteVersionName (e.g. "1.0.0-beta1") because Lite's
-     * releases themselves are the betas. Appending this to a Lite debug build produced
-     * "1.0.0-beta1-beta10.7.2", which the in-app updater cannot parse — it fell through
-     * to the plain-version pattern and read the app as stable 1.0.0, so beta updates
-     * were never offered. Stripped per-variant in androidComponents below.
-     */
+    // Version suffix for debug (beta) builds.
     val DEBUG_VERSION_SUFFIX = "-beta10.7.2"
 
     val isBundle = gradle.startParameter.taskNames.any { it.lowercase().contains("bundle") }
-    // arm64-only ABI policy applies to Full Pro-tier builds only ('pro'/'proPlus' task names).
-    // The LITE line ships UNIVERSAL (all ABIs + universal APK) so every device can install —
-    // Lite has ~no native code, so universal costs ~0 MB extra.
-    val isProBuild = gradle.startParameter.taskNames.any {
-        val t = it.lowercase()
-        t.contains("pro") && !t.contains("lite")
-    }
 
     splits {
         abi {
-            // For pro builds: enable splits but only arm64-v8a (no universal)
-            // For main builds: arm64-v8a + armeabi-v7a with universal APK
             isEnable = !isBundle
             reset()
-            if (isProBuild) {
-                include("arm64-v8a")
-                isUniversalApk = false
-            } else {
-                include("armeabi-v7a", "arm64-v8a")
-                isUniversalApk = true
-            }
+            include("armeabi-v7a", "arm64-v8a")
+            isUniversalApk = true
         }
     }
 
@@ -53,20 +32,7 @@ android {
         versionCode = 55
         versionName = "4.0.0"
         buildConfigField("boolean", "LITE_EDITION", "false")
-        // Free-only weekly Pro reminder. PRO/PRO_PLUS variants compile the flag as false and
-        // disable the reminder receivers, so ownership builds never run the feature paths.
-        buildConfigField("boolean", "ENABLE_PRO_REMINDER", "false") // fork: weekly Pro upsell disabled
-        // Which tier this exact APK IS (not what it can upgrade to). Drives the Pro screen:
-        // FREE shows the upgrade pitch, PRO / PRO_PLUS show the owner view of the same table.
-        // Overridden per flavor/build type below — keep the two in sync with the variant filter.
-        buildConfigField("String", "TIER", "\"FREE\"")
-        buildConfigField("String", "UPDATE_ORG", "\"anonfaded\"")
-        buildConfigField("String", "UPDATE_REPO", "\"FadCam\"")
-        buildConfigField("String", "UPDATE_PRO_REPO", "\"FadCamPro\"")
-        // Launcher label per variant: defaultConfig is the base, flavors/build types override,
-        // onVariants() below sets the per-variant debug labels (Full beta vs Lite beta).
         manifestPlaceholders["appLabel"] = "FadCam Pro"
-        manifestPlaceholders["proReminderEnabled"] = "false"
         vectorDrawables.useSupportLibrary = true
         
         // Fix 16KB native library alignment for Android 15
@@ -118,255 +84,27 @@ android {
             isDebuggable = false
             signingConfig = signingConfigs.getByName("release")
         }
-        
-        create("pro") {
-            isMinifyEnabled = true
-            isShrinkResources = true
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
-            applicationIdSuffix = ".pro"
-            isDebuggable = false
-            signingConfig = signingConfigs.getByName("release")
-            versionNameSuffix = "-Pro"
-            buildConfigField("boolean", "ENABLE_PRO_REMINDER", "false")
-            manifestPlaceholders["proReminderEnabled"] = "false"
-        }
-        
-        create("proPlus") {
-            isMinifyEnabled = true
-            isShrinkResources = true
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
-            applicationIdSuffix = ".proplus"
-            isDebuggable = false
-            signingConfig = signingConfigs.getByName("release")
-            versionNameSuffix = "-Pro+"
-            buildConfigField("String", "TIER", "\"PRO_PLUS\"")
-            buildConfigField("boolean", "ENABLE_PRO_REMINDER", "false")
-            manifestPlaceholders["proReminderEnabled"] = "false"
-            // Custom app name via gradle property
-            val customAppName = project.findProperty("customAppName")?.toString() ?: "FadCam Pro+"
-            resValue("string", "app_name", customAppName)
-            manifestPlaceholders["appLabel"] = customAppName
-        }
     }
 
-    // ──────────────────────────────────────────────────────────────────────────
-    // Product structure (ONE flavor dimension "pro"; single shared codebase):
-    //
-    //   FULL line (main FadCam app):
-    //     default         → com.fadcam              Free (debug/release; proPlus build type → com.fadcam.proplus)
-    //     notesPro/calcPro/weatherPro → com.fadcam.notes/.calc/.weather
-    //                       discreet whitelabel disguises (release only)
-    //
-    //   LITE line (same main code — Lite reskin/UI + size work lands in src/lite* later):
-    //     lite            → com.fadcam.lite          FadCam Lite Free (debug gets .beta → com.fadcam.lite.beta)
-    //     liteNotes/liteCalc/liteWeather → com.fadcam.lite.notes/.lite.calc/.lite.weather
-    //                       Lite Pro discreet disguises: SAME launcher icon + app name as the
-    //                       Full disguises (icons reused from src/notesPro|calcPro|weatherPro/res)
-    //
-    //   The 'pro' / 'proPlus' BUILD TYPES belong to the Full line only — Lite tiers are their
-    //   own flavors. The variant filter below decides which (flavor × build type) combos exist.
-    // ──────────────────────────────────────────────────────────────────────────
+    // One flavor, named "default", so the task names stay assembleDefaultDebug / assembleDefaultRelease.
+    // src/full holds the screen recorder, editor, streaming and other heavy features.
     flavorDimensions += "pro"
-
-    // ── Lite versioning (single place to edit) ──────────────────────────
-    // Lite Free only ever builds the 'lite' flavor; Lite Pro builds the three
-    // disguise flavors (liteNotes/liteCalc/liteWeather) which share one track.
-    //
-    // Update-check repo mapping (by design — mirrors Full):
-    //   Full  -> UPDATE_REPO=FadCam (stable+beta), UPDATE_PRO_REPO=FadCamPro (pro)
-    //   Lite Free -> UPDATE_REPO=FadCam-Lite (stable+beta), UPDATE_PRO_REPO=FadCam-LitePro (pro)
-    //   Lite Pro  -> UPDATE_REPO=FadCam-LitePro, UPDATE_PRO_REPO=FadCam-LitePro (own repo)
-    // Each build reads ITS line's repos; the home sidebar renders a card per
-    // available update (Lite stable / Lite beta / Lite Pro from the respective repo).
-    // Current values: Lite free and Lite Pro both ship as v1.0.0. The version is
-    // intentionally independent from the Full line (4.x) — each app has its own
-    // applicationId, update repo and tag prefix (`lite-v*` for Lite tags).
-    val liteVersionCode = 1
-    val liteVersionName = "1.0.0-beta1"
-    val liteRepo = "FadCam-Lite"          // Lite (primary/stable) update feed
-    val liteProVersionCode = 2
-    val liteProVersionName = "1.0.0"
-    val liteProRepo = "FadCam-LitePro"    // Lite Pro (secondary) update feed
-
-    // ── Release-time workflow (simple, per-line) ────────────────────────
-    // Lite line:  bump `liteVersionCode` + `liteVersionName` (and `litePro*`
-    //             for the Lite Pro disguises) right above. One edit per line.
-    // Full line:  bump `defaultConfig.versionCode` + `versionName` below.
-    // Debug builds share the "-beta10.6" suffix (build-type level, can't differ
-    // per flavor); release APKs carry the exact per-line version above.
-
     productFlavors {
-        create("notesPro") {
-            buildConfigField("String", "TIER", "\"PRO\"")
-            buildConfigField("boolean", "ENABLE_PRO_REMINDER", "false")
-            manifestPlaceholders["proReminderEnabled"] = "false"
-            dimension = "pro"
-            applicationIdSuffix = ".notes"
-            resValue("string", "app_name", "Notes")
-            manifestPlaceholders["appLabel"] = "Notes"
-        }
-        create("calcPro") {
-            buildConfigField("String", "TIER", "\"PRO\"")
-            buildConfigField("boolean", "ENABLE_PRO_REMINDER", "false")
-            manifestPlaceholders["proReminderEnabled"] = "false"
-            dimension = "pro"
-            applicationIdSuffix = ".calc"
-            resValue("string", "app_name", "Calculator")
-            manifestPlaceholders["appLabel"] = "Calculator"
-        }
-        create("weatherPro") {
-            buildConfigField("String", "TIER", "\"PRO\"")
-            buildConfigField("boolean", "ENABLE_PRO_REMINDER", "false")
-            manifestPlaceholders["proReminderEnabled"] = "false"
-            dimension = "pro"
-            applicationIdSuffix = ".weather"
-            resValue("string", "app_name", "Weather")
-            manifestPlaceholders["appLabel"] = "Weather"
-        }
-        // Lite line: Free = debug + release; Lite Pro disguises = release only.
-        // Lite tiers are flavors of their own — Full's 'pro'/'proPlus' build types
-        // stay on the default flavor and do not apply to the Lite line.
-        create("lite") {
-            dimension = "pro"
-            versionCode = liteVersionCode
-            versionName = liteVersionName
-            buildConfigField("String", "UPDATE_REPO", "\"$liteRepo\"")
-            buildConfigField("String", "UPDATE_PRO_REPO", "\"$liteProRepo\"")
-            applicationIdSuffix = ".lite"
-            resValue("string", "app_name", "FadCam Lite")
-            manifestPlaceholders["appLabel"] = "FadCam Lite"
-            buildConfigField("boolean", "LITE_EDITION", "true")
-        }
-        // Lite Pro discreet disguises (same icon/app name as the Full disguises, see sourceSets)
-        create("liteNotes") {
-            buildConfigField("String", "TIER", "\"PRO\"")
-            buildConfigField("boolean", "ENABLE_PRO_REMINDER", "false")
-            manifestPlaceholders["proReminderEnabled"] = "false"
-            dimension = "pro"
-            versionCode = liteProVersionCode
-            versionName = liteProVersionName
-            buildConfigField("String", "UPDATE_REPO", "\"$liteProRepo\"")
-            buildConfigField("String", "UPDATE_PRO_REPO", "\"$liteProRepo\"")
-            applicationIdSuffix = ".lite.notes"
-            resValue("string", "app_name", "Notes")
-            manifestPlaceholders["appLabel"] = "Notes"
-            buildConfigField("boolean", "LITE_EDITION", "true")
-        }
-        create("liteCalc") {
-            buildConfigField("String", "TIER", "\"PRO\"")
-            buildConfigField("boolean", "ENABLE_PRO_REMINDER", "false")
-            manifestPlaceholders["proReminderEnabled"] = "false"
-            dimension = "pro"
-            versionCode = liteProVersionCode
-            versionName = liteProVersionName
-            buildConfigField("String", "UPDATE_REPO", "\"$liteProRepo\"")
-            buildConfigField("String", "UPDATE_PRO_REPO", "\"$liteProRepo\"")
-            applicationIdSuffix = ".lite.calc"
-            resValue("string", "app_name", "Calculator")
-            manifestPlaceholders["appLabel"] = "Calculator"
-            buildConfigField("boolean", "LITE_EDITION", "true")
-        }
-        create("liteWeather") {
-            buildConfigField("String", "TIER", "\"PRO\"")
-            buildConfigField("boolean", "ENABLE_PRO_REMINDER", "false")
-            manifestPlaceholders["proReminderEnabled"] = "false"
-            dimension = "pro"
-            versionCode = liteProVersionCode
-            versionName = liteProVersionName
-            buildConfigField("String", "UPDATE_REPO", "\"$liteProRepo\"")
-            buildConfigField("String", "UPDATE_PRO_REPO", "\"$liteProRepo\"")
-            applicationIdSuffix = ".lite.weather"
-            resValue("string", "app_name", "Weather")
-            manifestPlaceholders["appLabel"] = "Weather"
-            buildConfigField("boolean", "LITE_EDITION", "true")
-        }
         create("default") {
             dimension = "pro"
-            // Default for proPlus builds
         }
     }
 
-// ./gradlew assembleNotesProRelease - Notes Pro variant
-// ./gradlew assembleCalcProRelease - Calculator Pro variant
-// ./gradlew assembleWeatherProRelease - Weather Pro variant
-// ./gradlew assembleDefaultProPlusRelease -PcustomAppName="Custom Name" - Pro+ custom build (standalone)
-// ./gradlew installLiteDebug - FadCam Lite Free (debug beta, com.fadcam.lite.beta)
-// ./gradlew assembleLiteRelease - FadCam Lite Free (com.fadcam.lite)
-// ./gradlew assembleLiteNotesRelease - Lite Pro disguise: Notes (com.fadcam.lite.notes)
-// ./gradlew assembleLiteCalcRelease - Lite Pro disguise: Calculator (com.fadcam.lite.calc)
-// ./gradlew assembleLiteWeatherRelease - Lite Pro disguise: Weather (com.fadcam.lite.weather)
-
-    // Variant filter: only build specific variants (modern API — the old
-    // variantFilter{} is deprecated since AGP 8.x).
-    androidComponents {
-        beforeVariants { variant ->
-            val isPreBuiltFlavor = variant.name.contains("notesPro") || variant.name.contains("calcPro") || variant.name.contains("weatherPro")
-            val isDefaultFlavor = variant.name.contains("default")
-            val isLiteFlavor = variant.name.startsWith("lite")
-
-            if (isPreBuiltFlavor) {
-                // Pre-built flavors: only 'release' build type
-                if (!variant.name.endsWith("Release")) {
-                    variant.enable = false
-                }
-            } else if (isDefaultFlavor) {
-                // Default flavor: allow 'debug', 'release', and 'proPlus' build types
-                if (variant.name.endsWith("Pro") && !variant.name.endsWith("ProPlus")) {
-                    variant.enable = false
-                }
-            } else if (isLiteFlavor) {
-                // Lite line: Free = debug + release; Lite Pro disguises = release only
-                val allowed = setOf("liteDebug", "liteRelease", "liteNotesRelease", "liteCalcRelease", "liteWeatherRelease")
-                if (variant.name !in allowed) {
-                    variant.enable = false
-                }
-            }
-        }
-
-        // Per-variant launcher label for the debug channel: Full debug = "FadCam Beta",
-        // Lite debug = "FadCam Lite Beta". Runs after flavor/buildType merges, so it only
-        // touches the debug variants — all release variants keep their flavor appLabel.
-        onVariants { variant ->
-            if (variant.buildType == "debug") {
-                val isLite = variant.name.startsWith("lite")
-                val label = if (isLite) "FadCam Lite Beta" else "FadCam Pro"
-                variant.manifestPlaceholders.put("appLabel", label)
-                // The "-betaN" debug suffix belongs to the Full line's beta channel. Lite
-                // ships its beta number inside liteVersionName itself (1.0.0-beta1), so
-                // inheriting the suffix would produce "1.0.0-beta1-beta10.7.2" — a string
-                // the in-app updater cannot parse, which makes it read as stable 1.0.0.
-                if (isLite) {
-                    variant.outputs.forEach { output ->
-                        output.versionName.set(
-                            output.versionName.get().removeSuffix(DEBUG_VERSION_SUFFIX))
-                    }
-                }
-            }
-        }
-    }
-
-    // Dynamic APK output names: FadCam_<flavor>_v<versionName><suffix>-<abi>.apk
-    // (default flavor has no <flavor> part; universal APK gets the literal "-universal")
+    // APK output names: FadCam_v<versionName>-<abi>.apk
     applicationVariants.all {
-        // Output-name version = the variant's real versionName. Lite debug has no
-        // "-beta10.7.2" suffix (stripped per-variant above); its beta number is already
-        // part of liteVersionName.
         val displayVersion = versionName
-        val flavor = if (flavorName != "default") "${flavorName}_" else ""
         outputs.all {
             val output = this as com.android.build.gradle.internal.api.BaseVariantOutputImpl
             val abiType = output.filters
                 .firstOrNull { it.filterType == "ABI" }
                 ?.identifier
                 ?: "universal"
-            output.outputFileName =
-                "FadCam_${flavor}v${displayVersion}-${abiType}.apk"
+            output.outputFileName = "FadCam_v${displayVersion}-${abiType}.apk"
         }
     }
 
@@ -408,45 +146,9 @@ android {
         // getByName("test").java.setSrcDirs(emptyList<String>())
         // getByName("androidTest").java.setSrcDirs(emptyList<String>())
         
-        // Flavor-specific resources (icons override main icons)
-        getByName("notesPro") {
-            res.srcDir("src/notesPro/res")
-        }
-        getByName("calcPro") {
-            res.srcDir("src/calcPro/res")
-        }
-        getByName("weatherPro") {
-            res.srcDir("src/weatherPro/res")
-        }
-        // Lite Pro disguises reuse the SAME launcher icons as their Full counterparts
-        getByName("liteNotes") {
-            res.srcDir("src/notesPro/res")
-            manifest.srcFile("src/lite/AndroidManifest.xml")
-        }
-        getByName("liteCalc") {
-            res.srcDir("src/calcPro/res")
-            manifest.srcFile("src/lite/AndroidManifest.xml")
-        }
-        getByName("liteWeather") {
-            res.srcDir("src/weatherPro/res")
-            manifest.srcFile("src/lite/AndroidManifest.xml")
-        }
-        // Lite free: same component removals as the disguise flavors
-        getByName("lite") {
-            manifest.srcFile("src/lite/AndroidManifest.xml")
-        }
-        // Product copy belongs to every Lite tier; keep the free launcher artwork separate
-        // so the paid Notes / Calculator / Weather flavors retain their own icons.
-        listOf("lite", "liteNotes", "liteCalc", "liteWeather").forEach { flavor ->
-            getByName(flavor).res.srcDir("src/liteCommon/res")
-        }
-        // Full-only source dir: heavy/native features that Lite must not package
-        // (Faditor/ffmpeg, motion detection, object detection, forensics). Shared by ALL
-        // Full flavors; Lite flavors (lite + disguises) never compile this code.
-        val fullOnlyDirs = listOf("default", "notesPro", "calcPro", "weatherPro")
-        fullOnlyDirs.forEach { flavor ->
-            getByName(flavor).java.srcDir("src/full/java")
-            getByName(flavor).assets.srcDir("src/full/assets")
+        getByName("default") {
+            java.srcDir("src/full/java")
+            assets.srcDir("src/full/assets")
         }
     }
 
@@ -608,26 +310,16 @@ dependencies {
     implementation(libs.navigation.ui.ktx)
     implementation(libs.okhttp)
     // On-device object detection (RF-DETR Nano via LiteRT) + OpenCV (MOG2).
-    // FULL flavors only: Lite neither arms motion nor collects evidence.
     //
     // Model source (Apache-2.0):
     //   https://huggingface.co/litert-community/RF-DETR-Nano-LiteRT
     //   https://github.com/roboflow/rf-detr
     // The two .tflite graphs are NOT in the repo: they are downloadable assets, built
     // and published from fadsec-lab/fadcam-assets. See that repo's README.
-    val fullFlavors = listOf("default", "notesPro", "calcPro", "weatherPro")
-    fullFlavors.forEach { flavor ->
-        // RF-DETR needs the LiteRT CompiledModel GPU path; the legacy TFLite GPU
-        // delegate cannot execute this graph.
-        // LiteRT declares Play Core's ai-delivery as a hard compile dependency, which
-        // drags Play Services Tasks and Basement into every Full build. The detector
-        // uses only the local interpreter and GPU delegate, never Play-delivered
-        // models, so the Play stack is excluded rather than shipped.
-        add("${flavor}Implementation", libs.litert)
-        add("${flavor}Implementation", libs.litert.api)
-        add("${flavor}Implementation", libs.litert.gpu)
-        add("${flavor}Implementation", libs.opencv.android)
-    }
+    add("defaultImplementation", libs.litert)
+    add("defaultImplementation", libs.litert.api)
+    add("defaultImplementation", libs.litert.gpu)
+    add("defaultImplementation", libs.opencv.android)
     implementation(libs.osmdroid.android)
     implementation(libs.osmdroid.wms)
     implementation(libs.swiperefreshlayout)
@@ -652,14 +344,8 @@ dependencies {
     annotationProcessor(libs.compiler)
     annotationProcessor(libs.room.compiler)
 
-    // ffmpeg-kit: FULL flavors only (src/full code: Faditor, remux, batch export/merge,
-    // duration probe, fix-video). Lite flavors never compile ffmpeg code, so the AAR is
-    // scoped per Full flavor instead of global — this is the biggest Lite APK size win.
-    val ffmpegAar = mapOf("name" to "ffmpeg-kit-full-6.0-2.LTS", "ext" to "aar")
-    add("defaultImplementation", ffmpegAar)
-    add("notesProImplementation", ffmpegAar)
-    add("calcProImplementation", ffmpegAar)
-    add("weatherProImplementation", ffmpegAar)
+    // ffmpeg-kit: used by src/full (editor, remux, merge, duration probe, fix-video)
+    add("defaultImplementation", mapOf("name" to "ffmpeg-kit-full-6.0-2.LTS", "ext" to "aar"))
     implementation(libs.smart.exception.java)
     implementation(fileTree(mapOf("dir" to "libs/aar", "include" to listOf("*.aar"))))
 

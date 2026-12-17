@@ -83,18 +83,6 @@ public class ReadmeBottomSheetFragment extends BottomSheetDialogFragment {
                 linksCard.addView(githubRow);
 
                 // Divider 2
-                View divider2 = new View(requireContext());
-                LinearLayout.LayoutParams divLp2 = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1));
-                divLp2.setMargins(0, dp(2), 0, dp(2));
-                divider2.setLayoutParams(divLp2);
-                divider2.setBackgroundColor(0x33FFFFFF);
-                linksCard.addView(divider2);
-
-                // Discord row (third). Untinted so the brand mark keeps its own colours;
-                // the other two icons are monochrome and follow the row tint.
-                LinearLayout discordRow = buildActionRow(R.drawable.ic_discord, getString(R.string.discord_title), getString(R.string.readme_discord_subtitle), false);
-                discordRow.setOnClickListener(v -> openUrl("https://discord.gg/kvAZvdkuuN"));
-                linksCard.addView(discordRow);
                 // Insert after mainCard
                 int mainIndex = scrollContent.indexOfChild(mainCard);
                 scrollContent.addView(linksCard, mainIndex+1);

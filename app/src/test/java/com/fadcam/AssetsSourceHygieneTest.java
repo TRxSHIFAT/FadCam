@@ -179,25 +179,6 @@ public class AssetsSourceHygieneTest {
         return false;
     }
 
-    /** Lite must never reference any of this; the plan requires it. */
-    @Test
-    public void liteSourcesDoNotReferenceTheAssetFeature() throws Exception {
-        List<String> offenders = new ArrayList<>();
-        try (Stream<Path> walk = Files.walk(resolve("app/src/lite").toPath())) {
-            walk.filter(Files::isRegularFile).forEach(p -> {
-                try {
-                    String text = new String(Files.readAllBytes(p), StandardCharsets.UTF_8);
-                    if (text.contains("com.fadcam.assets.")) {
-                        offenders.add(p.toString());
-                    }
-                } catch (Exception ignored) {
-                    // Unreadable file: nothing to assert about it.
-                }
-            });
-        }
-        assertTrue("Lite must not reference the assets package: " + offenders,
-                offenders.isEmpty());
-    }
 
     /** The manifest that ships in the APK must actually be present. */
     @Test

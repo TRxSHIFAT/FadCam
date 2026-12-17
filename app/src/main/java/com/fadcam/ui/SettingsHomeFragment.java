@@ -540,8 +540,6 @@ public class SettingsHomeFragment extends BaseFragment {
         hideRowWithDivider(root, R.id.group_scheduled_recording);
         // Upstream links / promotion rows that are not useful in this fork
         hideRowWithDivider(root, R.id.group_report_issue);
-        hideRowWithDivider(root, R.id.group_follow_x);
-        hideRowWithDivider(root, R.id.group_discord);
         bindRow(root, R.id.group_automation, () -> openSubFragment(new AutomationSettingsFragment()));
         bindRow(root, R.id.group_widgets, () -> openSubFragment(new ShortcutsSettingsFragment()));
         bindRow(root, R.id.group_notifications, () -> openSubFragment(new NotificationSettingsFragment()));
@@ -556,8 +554,6 @@ public class SettingsHomeFragment extends BaseFragment {
         bindRow(root, R.id.group_about, () -> openSubFragment(new AboutFragment()));
         bindRow(root, R.id.group_review, () -> launchReview());
         bindRow(root, R.id.group_report_issue, () -> openIssueTracker());
-        bindRow(root, R.id.group_follow_x, () -> openUrl("https://x.com/anon_faded"));
-        bindRow(root, R.id.group_discord, () -> openUrl("https://discord.gg/kvAZvdkuuN"));
         bindRow(root, R.id.group_readme, () -> openReadmeDialog());
 
         // Tutorial YouTube CTA

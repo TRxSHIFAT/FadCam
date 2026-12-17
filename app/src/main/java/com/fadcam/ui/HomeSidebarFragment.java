@@ -409,34 +409,8 @@ public class HomeSidebarFragment extends DialogFragment {
         }
 
         // X (Twitter) branding row
-        View xRow = view.findViewById(R.id.row_x_branding);
-        if (xRow != null) {
-            com.fadcam.Utils.attachPressScale(xRow);
-            xRow.setOnClickListener(v -> {
-                try {
-                    Intent intent = new Intent(Intent.ACTION_VIEW,
-                        Uri.parse("https://x.com/anon_faded"));
-                    startActivity(intent);
-                } catch (Exception e) {
-                    FLog.w("HomeSidebar", "Failed to open X link", e);
-                }
-            });
-        }
 
         // Discord branding row
-        View discordRow = view.findViewById(R.id.row_discord_branding);
-        if (discordRow != null) {
-            com.fadcam.Utils.attachPressScale(discordRow);
-            discordRow.setOnClickListener(v -> {
-                try {
-                    Intent intent = new Intent(Intent.ACTION_VIEW,
-                        Uri.parse("https://discord.gg/kvAZvdkuuN"));
-                    startActivity(intent);
-                } catch (Exception e) {
-                    FLog.w("HomeSidebar", "Failed to open Discord link", e);
-                }
-            });
-        }
 
         android.view.View rowAppUsage = view.findViewById(R.id.row_app_usage);
         if (rowAppUsage != null) {

@@ -4,54 +4,20 @@ import com.fadcam.Log;
 import com.fadcam.FLog;
 import android.text.Html;
 import android.text.Spanned;
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.CompletableFuture;
 import java.util.regex.Pattern;
 
 /**
- * Parser for the GitHub CHANGELOG.md file
- * Fetches and formats the changelog content for display in the app
+ * Formats the bundled changelog for display in the app
  */
 public class ChangelogParser {
     private static final String TAG = "ChangelogParser";
-    // Changelogs are managed in ONE place: the FadCam repo.
-    // Full uses CHANGELOG.md; Lite (and all Lite flavours) use CHANGELOG_LITE.md.
-    private static final String CHANGELOG_URL = "https://raw.githubusercontent.com/"
-            + com.fadcam.BuildConfig.UPDATE_ORG + "/FadCam/refs/heads/master/"
-            + (com.fadcam.BuildConfig.LITE_EDITION ? "CHANGELOG_LITE.md" : "CHANGELOG.md");
     private static final String HEADER_COLOR = "#E8C77B"; // Pro champagne gold for headers
     private static final String ACCENT_COLOR = "#E8C77B"; // Pro gold — links, highlights
     private static final String ACCENT_BRIGHT = "#FFD15C"; // Pro check gold — the improvement column
     private static final String ACCENT_RGB = "232,199,123"; // E8C77B as CSS rgb components
 
-    /**
-     * Fetches the changelog from GitHub and returns it as a CompletableFuture<String>
-     * @return CompletableFuture containing the formatted changelog HTML
-     */
-    public static CompletableFuture<String> fetchChangelog() {
-        return CompletableFuture.supplyAsync(() -> {
-            try {
-                URL url = new URL(CHANGELOG_URL);
-                BufferedReader reader = new BufferedReader(new InputStreamReader(url.openStream()));
-                StringBuilder content = new StringBuilder();
-                String line;
-                
-                while ((line = reader.readLine()) != null) {
-                    content.append(line).append("\n");
-                }
-                reader.close();
-                
-                return parseChangelogInternal(content.toString());
-            } catch (Exception e) {
-                FLog.e(TAG, "Error fetching changelog", e);
-                return "";
-            }
-        });
-    }
     
     /**
      * Parses the raw changelog content and returns formatted HTML

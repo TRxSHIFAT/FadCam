@@ -207,44 +207,6 @@
             app:iconTint="?attr/colorOnPrimary"/>
 
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="32dp"
-            android:text="@string/contact"
-            android:textStyle="bold"
-            android:textColor="?attr/colorHeading" />
-
-        <TextView
-            android:id="@+id/email_text"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:drawablePadding="8dp"
-            android:text="@string/send_email"
-            app:drawableStartCompat="@drawable/ic_email"
-            android:textColor="?attr/colorButton" />
-
-        <TextView
-            android:id="@+id/discord_text"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:drawablePadding="8dp"
-            android:text="@string/join_community"
-            app:drawableStartCompat="@drawable/ic_discord"
-            android:textColor="?attr/colorButton" />
-
-        <TextView
-            android:id="@+id/x_text"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:drawablePadding="8dp"
-            android:text="@string/follow_on_x"
-            app:drawableStartCompat="@drawable/ic_x"
-            android:textColor="?attr/colorButton" />
-
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/privacy_info_card"
             android:layout_width="match_parent"

@@ -189,24 +189,6 @@ public class WhatsNewActivity extends AppCompatActivity {
         });
     }
 
-    /**
-     * Social buttons rendered at the end of the changelog content, below the thank-you note.
-     * HTML so they scroll with the changelog; taps open in the browser via the WebViewClient.
-     */
-    private String socialButtonsHtml() {
-        String xIcon =
-            "<svg width='16' height='16' viewBox='0 0 24 24' fill='#FFFFFF' style='vertical-align:-2px'>" +
-            "<path d='M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H0.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z'/></svg>";
-        String discordIcon =
-            "<svg width='18' height='18' viewBox='0 0 24 24' fill='#FFFFFF' style='vertical-align:-3px'>" +
-            "<path d='M 20.317 4.3698 a 19.7913 19.7913 0 0 0 -4.8851 -1.5152 0.0741 0.0741 0 0 0 -0.0785 0.0371 c -0.211 0.3753 -0.4447 0.8648 -0.6083 1.2495 -1.8447 -0.2762 -3.68 -0.2762 -5.4868 0 -0.1636 -0.3933 -0.4058 -0.8742 -0.6177 -1.2495 a 0.077 0.077 0 0 0 -0.0785 -0.037 19.7363 19.7363 0 0 0 -4.8852 1.515 0.0699 0.0699 0 0 0 -0.0321 0.0277 C 0.5334 9.0458 -0.319 13.5799 0.0992 18.0578 a 0.0824 0.0824 0 0 0 0.0312 0.0561 c 2.0528 1.5076 4.0413 2.4228 5.9929 3.0294 a 0.0777 0.0777 0 0 0 0.0842 -0.0276 c 0.4616 -0.6304 0.8731 -1.2952 1.226 -1.9942 a 0.076 0.076 0 0 0 -0.0416 -0.1057 c -0.6528 -0.2476 -1.2743 -0.5495 -1.8722 -0.8923 a 0.077 0.077 0 0 1 -0.0076 -0.1277 c 0.1258 -0.0943 0.2517 -0.1923 0.3718 -0.2914 a 0.0743 0.0743 0 0 1 0.0776 -0.0105 c 3.9278 1.7933 8.18 1.7933 12.0614 0 a 0.0739 0.0739 0 0 1 0.0785 0.0095 c 0.1202 0.099 0.246 0.1981 0.3728 0.2924 a 0.077 0.077 0 0 1 -0.0066 0.1276 12.2986 12.2986 0 0 1 -1.873 0.8914 0.0766 0.0766 0 0 0 -0.0407 0.1067 c 0.3604 0.698 0.7719 1.3628 1.225 1.9932 a 0.076 0.076 0 0 0 0.0842 0.0286 c 1.961 -0.6067 3.9495 -1.5219 6.0023 -3.0294 a 0.077 0.077 0 0 0 0.0313 -0.0552 c 0.5004 -5.177 -0.8382 -9.6739 -3.5485 -13.6604 a 0.061 0.061 0 0 0 -0.0312 -0.0286 z M 8.02 15.3312 c -1.1825 0 -2.1569 -1.0857 -2.1569 -2.419 0 -1.3332 0.9555 -2.4189 2.157 -2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332 -0.9555 2.4189 -2.1569 2.4189 z m 7.9748 0 c -1.1825 0 -2.1569 -1.0857 -2.1569 -2.419 0 -1.3332 0.9554 -2.4189 2.1569 -2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332 -0.946 2.4189 -2.1568 2.4189 Z'/></svg>";
-        return "<div style='margin:18px 0 8px;'>" +
-            "<a class='social-btn social-x' href='https://x.com/anon_faded'>" +
-            xIcon + "&nbsp;&nbsp;" + getString(R.string.follow_on_x) + "</a>" +
-            "<a class='social-btn social-discord' href='https://discord.gg/kvAZvdkuuN'>" +
-            discordIcon + "&nbsp;&nbsp;" + getString(R.string.whats_new_discord) + "</a>" +
-            "</div>";
-    }
 
     /**
      * Navigate to home screen (MainActivity)
@@ -265,16 +247,8 @@ public class WhatsNewActivity extends AppCompatActivity {
                         String htmlContent = "<html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1, user-scalable=no'><style>" +
                             "body { color: #B8B7B2; background: transparent; font-family: sans-serif; margin: 0; padding: 0 12px; font-size: 12px; line-height: 1.4; } " +
                             "a { color: #E8C77B; -webkit-tap-highlight-color: transparent; } " +
-                            ".social-btn { display: block; text-align: center; border-radius: 12px; padding: 12px; " +
-                            "font-size: 14px; font-weight: 600; text-decoration: none; margin-bottom: 8px; " +
-                            "-webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; } " +
-                            ".social-x { background: #000000; border: 1px solid #2F3336; color: #FFFFFF; } " +
-                            ".social-x:active { background: #17181A; } " +
-                            ".social-discord { background: #5865F2; color: #FFFFFF; } " +
-                            ".social-discord:active { background: #4752C4; } " +
                             "</style></head><body>" +
                             formattedChangelog +
-                            socialButtonsHtml() +
                             "</body></html>";
                         
                         changelogWebView.loadDataWithBaseURL("file:///android_asset/changelog/", htmlContent, "text/html", "utf-8", null);

@@ -92,9 +92,6 @@ public class AboutFragment extends BaseFragment {
         TextView appDescription = view.findViewById(R.id.app_description);
         MaterialCardView fadSecInfoCard = view.findViewById(R.id.fadsec_info_card);
         MaterialButton sourceCodeButton = view.findViewById(R.id.source_code_button);
-        TextView emailText = view.findViewById(R.id.email_text);
-        TextView discordText = view.findViewById(R.id.discord_text);
-        TextView xText = view.findViewById(R.id.x_text);
         MaterialCardView privacyInfoCard = view.findViewById(R.id.privacy_info_card);
         ScrollView scrollView = view.findViewById(R.id.scroll_view);
 
@@ -237,9 +234,6 @@ public class AboutFragment extends BaseFragment {
         sourceCodeButton.setIconTint(ColorStateList.valueOf(Color.WHITE));
         int gold = ContextCompat.getColor(requireContext(), R.color.gold);
         int black = ContextCompat.getColor(requireContext(), R.color.black);
-        emailText.setTextColor(Color.WHITE);
-        discordText.setTextColor(Color.WHITE);
-        if (xText != null) xText.setTextColor(Color.WHITE);
         privacyInfoCard.setCardBackgroundColor(colorDialog);
         privacyInfoCard.setStrokeColor(colorButton);
         LinearLayout privacyHeader = privacyInfoCard.findViewById(R.id.privacy_info_header);
@@ -345,9 +339,6 @@ public class AboutFragment extends BaseFragment {
             noteFromDeveloper.setOnClickListener(v ->
                     new ReadmeBottomSheetFragment().show(getChildFragmentManager(), "readme"));
         }
-        emailText.setOnClickListener(v -> sendEmail());
-        discordText.setOnClickListener(v -> openUrl("https://discord.gg/kvAZvdkuuN"));
-        if (xText != null) xText.setOnClickListener(v -> openUrl("https://x.com/anon_faded"));
         setupPrivacyInfo(privacyInfoCard, scrollView);
 
         View licensesRow = view.findViewById(R.id.open_source_licenses_card);
@@ -492,12 +483,6 @@ public class AboutFragment extends BaseFragment {
         startActivity(intent);
     }
 
-    private void sendEmail() {
-        Intent intent = new Intent(Intent.ACTION_SENDTO);
-        intent.setData(Uri.parse("mailto:fadedhood@proton.me"));
-        intent.putExtra(Intent.EXTRA_SUBJECT, getString(R.string.about_fadcam_feedback));
-        startActivity(intent);
-    }
 
 
 
@@ -625,17 +610,6 @@ public class AboutFragment extends BaseFragment {
             
             
             // Find and apply black tint ONLY to the email icon
-            TextView emailText = rootView.findViewById(R.id.email_text);
-            if (emailText != null) {
-                // For the email icon, use direct approach to set the drawable tint
-                Drawable[] emailDrawables = emailText.getCompoundDrawablesRelative();
-                if (emailDrawables[0] != null) { // Start drawable
-                    Drawable emailIcon = emailDrawables[0].mutate(); // Create a mutable copy
-                    emailIcon.setTint(Color.BLACK);
-                    emailText.setCompoundDrawablesRelativeWithIntrinsicBounds(emailIcon, null, null, null);
-                }
-                emailText.setTextColor(Color.BLACK);
-            }
             
         } catch (Exception e) {
             FLog.e("AboutFragment", "Error applying Snow Veil theme to cards: " + e.getMessage());
