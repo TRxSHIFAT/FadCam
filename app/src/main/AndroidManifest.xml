@@ -423,10 +423,6 @@
         <activity android:name=".ui.OnboardingActivity" android:theme="@style/Theme.FadCam.Onboarding" />
         <activity android:name=".ui.WhatsNewActivity" android:theme="@style/Theme.FadCam.WhatsNew" />
 
-        <activity 
-            android:name=".ui.FadCamProActivity" 
-            android:theme="@style/FadCamProTheme"
-            android:exported="false" />
 
         <!-- Services and receivers remain unchanged -->
         <service android:name=".fadmic.FadMicService" android:exported="false" android:foregroundServiceType="microphone" />
@@ -523,10 +519,6 @@
         </receiver>
 
         <!-- Weekly Pro reminder: free builds only. Disabled in every ownership build. -->
-        <receiver
-            android:name=".pro.ProReminderAlarmReceiver"
-            android:enabled="${proReminderEnabled}"
-            android:exported="false" />
 
         <!-- Persists the AppCompat app locale across process death, so a non-system
              language is restored before the first frame instead of recreating the

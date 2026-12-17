@@ -49,53 +49,8 @@
         </FrameLayout>
 
         <!-- App Title (centered) -->
-        <ImageView android:id="@+id/ivAppTitle" android:layout_width="@dimen/home_header_logo_w" android:layout_height="@dimen/home_header_logo_h" android:src="@drawable/menu_icon_unknown" android:translationX="2dp" android:focusable="true" android:nextFocusUp="@+id/btnHamburgerMenu" android:nextFocusDown="@+id/btnGetPro" app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" />
+        <ImageView android:id="@+id/ivAppTitle" android:layout_width="@dimen/home_header_logo_w" android:layout_height="@dimen/home_header_logo_h" android:src="@drawable/menu_icon_unknown" android:translationX="2dp" android:focusable="true" android:nextFocusUp="@+id/btnHamburgerMenu" android:nextFocusDown="@+id/ivAppTitle" app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toBottomOf="parent" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" />
 
-        <!-- Golden Pro Button with Shimmer and Badge -->
-        <FrameLayout
-            android:id="@+id/proBtnContainer"
-            android:visibility="gone"
-            android:layout_width="wrap_content"
-            android:layout_height="@dimen/home_pro_btn_h"
-            android:layout_marginEnd="4dp"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent" android:clipChildren="false" android:clipToPadding="false">
-
-            <com.fadcam.ui.ShimmerTextView
-                android:id="@+id/btnGetPro"
-                android:layout_width="wrap_content"
-                android:layout_height="@dimen/home_pro_btn_h"
-                android:paddingHorizontal="@dimen/home_pro_btn_padding_h"
-                android:background="@drawable/bg_golden_header_button"
-                android:text="@string/fadcam_pro_header_button"
-                android:textAllCaps="true"
-                android:textColor="#1A1A1A"
-                android:textSize="@dimen/home_pro_btn_text"
-                android:textStyle="bold"
-                android:fontFamily="@font/ubuntu_regular"
-                android:gravity="center_vertical"
-                android:drawableStart="@drawable/ic_pro_crown_small"
-                android:drawablePadding="@dimen/home_pro_crown_gap"
-                android:drawableTint="@null"
-                android:focusable="true"
-                android:clickable="true"
-                android:foreground="?attr/selectableItemBackgroundBorderless"
-                android:nextFocusUp="@+id/ivAppTitle"
-                android:nextFocusDown="@+id/segment_fadcam" />
-
-            <!-- Pro Badge Dot -->
-            <View
-                android:id="@+id/proBadgeDot"
-                android:layout_width="8dp"
-                android:layout_height="8dp"
-                android:layout_gravity="top|end"
-                android:layout_marginTop="0dp"
-                android:layout_marginEnd="2dp"
-                android:background="@drawable/badge_dot_pro_alert"
-                android:visibility="gone" />
-
-        </FrameLayout>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -140,7 +95,7 @@
                     android:layout_marginBottom="@dimen/home_row_margin_b" 
                     android:clickable="true" 
                     android:focusable="true"
-                    android:nextFocusUp="@+id/btnGetPro"
+                    android:nextFocusUp="@+id/ivAppTitle"
                     android:nextFocusDown="@+id/rowEstimateTime"
                     app:cardBackgroundColor="@android:color/transparent" 
                     app:cardCornerRadius="10dp" 

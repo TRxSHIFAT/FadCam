@@ -83,17 +83,6 @@
             android:layout_marginTop="8dp"
             android:textColor="?attr/colorButton" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/check_updates_button"
-            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="16dp"
-            android:text="@string/check_for_updates"
-            app:icon="@drawable/ic_update"
-            android:textColor="?attr/colorButton"
-            app:strokeColor="?attr/colorButton" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/note_from_developer_button"
@@ -217,18 +206,6 @@
             app:strokeColor="?attr/colorButton"
             app:iconTint="?attr/colorOnPrimary"/>
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/donate_button"
-            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="16dp"
-            android:text="@string/support_on_patreon"
-            android:textColor="?attr/colorOnPrimary"
-            app:backgroundTint="?attr/colorButton"
-            app:icon="@drawable/ic_patreon"
-            app:iconTint="?attr/colorOnPrimary"/>
 
         <TextView
             android:layout_width="wrap_content"

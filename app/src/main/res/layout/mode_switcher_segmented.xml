@@ -25,7 +25,7 @@
 
         <!-- FadCam Segment -->
         <FrameLayout android:id="@+id/segment_fadcam" android:layout_width="0dp" android:layout_height="@dimen/home_switcher_height" android:layout_weight="1" android:clickable="true" android:focusable="true"
-            android:nextFocusUp="@+id/btnGetPro"
+            android:nextFocusUp="@+id/ivAppTitle"
             android:nextFocusDown="@+id/rowCamera" android:clipChildren="false" android:clipToPadding="false">
 
             <TextView android:id="@+id/text_fadcam" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:text="FadCam" android:textSize="@dimen/home_switcher_text" />
@@ -33,7 +33,7 @@
 
         <!-- FadRec Segment -->
         <FrameLayout android:id="@+id/segment_fadrec" android:layout_width="0dp" android:layout_height="@dimen/home_switcher_height" android:layout_weight="1" android:clickable="true" android:focusable="true"
-            android:nextFocusUp="@+id/btnGetPro"
+            android:nextFocusUp="@+id/ivAppTitle"
             android:nextFocusDown="@+id/rowCamera" android:clipChildren="false" android:clipToPadding="false">
 
             <TextView android:id="@+id/text_fadrec" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:text="FadRec" android:textSize="@dimen/home_switcher_text" />
@@ -43,7 +43,7 @@
 
         <!-- FadMic Segment -->
         <FrameLayout android:id="@+id/segment_fadmic" android:layout_width="0dp" android:layout_height="@dimen/home_switcher_height" android:layout_weight="1" android:clickable="true" android:focusable="true"
-            android:nextFocusUp="@+id/btnGetPro"
+            android:nextFocusUp="@+id/ivAppTitle"
             android:nextFocusDown="@+id/rowCamera" android:clipChildren="false" android:clipToPadding="false">
 
             <TextView android:id="@+id/text_fadmic" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:text="FadMic" android:textSize="@dimen/home_switcher_text" />
